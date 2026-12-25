@@ -3241,9 +3241,11 @@ function renderAiWorks(){
       const toggle=ss.length
         ? `<button onclick="toggleAiScores(${w.id})" style="background:none;border:none;padding:0;cursor:pointer;font-size:12px;color:var(--blue);font-family:var(--ff)">${open?'收起明细 ▲':'展开明细 ▼'}</button>`
         : '';
-      teacherBlock=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><div style="font-size:12px;margin-bottom:8px">${scoreLine}</div>${summary?`<div style="display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink3);margin-bottom:${open?'8px':'10px'}"><span>${summary}</span>${toggle}</div>`:''}${open&&rows?`<div style="margin-bottom:8px">${rows}</div>`:''}<button class="btn-add" style="padding:5px 12px" onclick="openAiScore(${w.id})">评分 / 修改我的评分</button>
-          <button class="filter-btn" style="padding:5px 12px;margin-left:6px" onclick="openAiUpload(${w.id})">编辑作品</button>
-          <button class="filter-btn" style="padding:5px 12px;margin-left:6px;border-color:var(--red-bd);color:var(--red)" onclick="deleteAiWork(${w.id})">删除</button></div>`;
+      teacherBlock=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><div style="font-size:12px;margin-bottom:8px">${scoreLine}</div>${summary?`<div style="display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink3);margin-bottom:${open?'8px':'10px'}"><span>${summary}</span>${toggle}</div>`:''}${open&&rows?`<div style="margin-bottom:8px">${rows}</div>`:''}<div class="ai-work-actions" style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px">
+          <button class="btn-add" style="padding:5px 12px;white-space:nowrap" onclick="openAiScore(${w.id})">评分 / 修改我的评分</button>
+          <button class="filter-btn" style="padding:5px 12px" onclick="openAiUpload(${w.id})">编辑作品</button>
+          <button class="filter-btn" style="padding:5px 12px;border-color:var(--red-bd);color:var(--red)" onclick="deleteAiWork(${w.id})">删除</button>
+        </div></div>`;
     }
 
     const isReport=t.kind==='report';
@@ -3810,7 +3812,7 @@ renderAiWorks=function(){
   document.getElementById('up-ai-status').textContent=UP.options.full_review?`本期应评 ${UP.teachers.length} 位 · 全员提交后结算`:'本期沿用历史规则；设置应评老师后启用全员评审';
   if(UP.options.full_review&&upAdmin()){
     document.getElementById('ai-rules').innerHTML='<details class="preview-card"><summary>评分规则</summary><p class="up-help">全部应评老师提交后列为已评；0分纳入平均；严格超过半数给0则整件归零。尚未提交不视为0分。个人AI累计上限40。</p></details>';
-    document.querySelectorAll('#ai-list [onclick^="openAiScore("]').forEach(btn=>{const id=Number(btn.getAttribute('onclick').match(/\d+/)[0]);const r=upReview(id);const p=document.createElement('p');p.className='up-help';p.textContent=`已评 ${r.completed.length}／${UP.teachers.length} 位`+(r.missing.length?' · 尚缺：'+r.missing.map(t=>t.name).join('、'):'');btn.before(p)});
+    document.querySelectorAll('#ai-list [onclick^="openAiScore("]').forEach(btn=>{const id=Number(btn.getAttribute('onclick').match(/\d+/)[0]);const r=upReview(id);const p=document.createElement('p');p.className='up-help';p.textContent=`已评 ${r.completed.length}／${UP.teachers.length} 位`+(r.missing.length?' · 尚缺：'+r.missing.map(t=>t.name).join('、'):'');(btn.closest('.ai-work-actions')||btn).before(p)});
   }
 };
 const upOldOpenAi=openAiScore;
@@ -4062,11 +4064,69 @@ for(const name of upTeacherHandlers){
 }
 const upAccessGrade=renderGradeView;
 renderGradeView=function(){if(!upCanViewGrade())return;return upAccessGrade();};
+// Student AI uploads follow the Taipei calendar half-year, not the browsing period.
+function upAiCalendarTerm(now=new Date()){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric'}).formatToParts(now).map(p=>[p.type,p.value]));
+  return {year:Number(parts.year),half:Number(parts.month)<=6?'上半年':'下半年'};
+}
+function upAiTermMatches(period,term){
+  return Number(period.year)===term.year&&period.half===term.half&&period.status==='active';
+}
+async function upAiStudentUploadTarget(){
+  const {data,error}=await sb.from('periods').select('*').order('year').order('half');
+  if(error)throw new Error('无法确认上传期间，请稍后再试：'+error.message);
+  const all=data||[],term=upAiCalendarTerm();
+  const matches=all.filter(p=>upAiTermMatches(p,term));
+  if(!matches.length)throw new Error(term.year+term.half+'考核期间尚未建立或启用，请联系管理员。');
+  const selected=matches.find(p=>p.id===currentPeriodId);
+  if(!selected&&matches.length!==1)throw new Error('本学期开启了多个考核期间，请先选择正确的本学期期间再上传。');
+  return {period:selected||matches[0],all};
+}
+let upAiStudentOpening=false,upAiStudentFormPeriod=null;
+const upAccessAiUpload=openAiUpload;
+openAiUpload=async function(workId){
+  if(!currentProfile){toast('请先登入',true);return;}
+  if(upAdmin()||typeof workId==='number'){
+    upAiStudentFormPeriod=null;
+    return upAccessAiUpload(workId);
+  }
+  if(upAiStudentOpening||UP.busy)return;
+  upAiStudentOpening=true;
+  const uid=currentUser?.id;
+  try{
+    const {period,all}=await upAiStudentUploadTarget();
+    if(!currentProfile||upAdmin()||currentUser?.id!==uid)return;
+    if(UP.busy)throw new Error('期间载入中，请稍后再试。');
+    periods=all;
+    if(currentPeriodId!==period.id)await selectPeriod(period.id);
+    else renderPeriodTabs();
+    if(!currentProfile||upAdmin()||currentUser?.id!==uid||currentPeriodId!==period.id||UP.busy)return;
+    if(!upAiTermMatches(period,upAiCalendarTerm()))throw new Error('考核期间已切换，请重新开启上传表单。');
+    upAccessAiUpload();
+    upAiStudentFormPeriod=period.id;
+    document.getElementById('aiu-head').textContent='上传 AI 作品 · '+period.name;
+  }catch(e){toast(e.message,true)}
+  finally{upAiStudentOpening=false}
+};
 const upAccessAiSave=saveAiWork;
 saveAiWork=async function(btn){
   if(!currentProfile){toast('请先登入',true);return;}
   if(aiuEditId&&!upRequireAdmin())return;
-  return upAccessAiSave(btn);
+  if(upAdmin())return upAccessAiSave(btn);
+  if(btn.disabled)return;
+  btn.disabled=true;
+  const uid=currentUser?.id;
+  try{
+    const {period}=await upAiStudentUploadTarget();
+    if(!currentProfile||upAdmin()||currentUser?.id!==uid)return;
+    if(!document.getElementById('ai-upload-modal').classList.contains('open')||UP.busy)return;
+    if(period.id!==upAiStudentFormPeriod||period.id!==currentPeriodId||!upAiTermMatches(period,upAiCalendarTerm())){
+      toast('考核期间已切换。请先保留你填写的内容，再关闭表单并重新开启上传作品。',true);
+      return;
+    }
+    await upAccessAiSave(btn);
+  }catch(e){toast(e.message,true)}
+  finally{btn.disabled=false}
 };
 const upAccessAiFilter=setAiFilter;
 setAiFilter=function(value,el){if(value==='mine'&&!upRequireAdmin())return;return upAccessAiFilter(value,el);};
