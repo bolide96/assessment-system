@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>期末成绩</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -274,7 +275,58 @@ body{font-family:var(--ff);background:var(--bg);color:var(--ink);font-size:14px;
 .grade-config-table tr:last-child td{border-bottom:none}
 .grade-config-table input[type=number]{width:80px;border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:13px;font-family:var(--ff);text-align:center;outline:none}
 </style>
-</head>
+<style>.ai-review-controls{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px}.ai-review-teacher-panel{background:var(--surface2);border-radius:6px;padding:12px;margin-bottom:12px}.ai-review-teacher-panel label{display:block;font-size:12px;color:var(--ink2);margin-bottom:5px}.ai-review-teacher-panel select,.ai-review-teacher-panel input,.review-tools select,.review-tools input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px;min-width:0}.ai-review-teacher-panel select,.ai-review-teacher-panel input{width:min(350px,100%)}.review-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.review-cat{cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--ink);text-align:left;border-radius:6px;padding:12px;font:inherit;display:flex;flex-direction:column;gap:5px}.review-cat strong{font-size:24px;font-family:var(--ffs)}.review-cat.selected{background:#19182b;border-color:#19182b;color:#fff}.review-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.review-tools input{flex:1 1 240px}.review-item{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);margin-bottom:8px;padding:12px 14px}.review-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.review-item-title{flex:1;min-width:180px;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}.review-item-title b{font-size:14px}.review-item-title small{font-size:11px;color:var(--ink3)}.review-tagline,.review-item-buttons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.review-category,.review-badge{font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);white-space:nowrap}.review-category{color:var(--blue);background:var(--blue-bg);border-color:var(--blue-bd)}.review-badge.done{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}.review-badge.pending{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}.review-inner{margin-top:10px}.review-inner>div{margin-bottom:0!important}.review-full .review-category{display:inline-block}.ai-review-controls [hidden],.review-inner[hidden],#ai-filters [hidden]{display:none!important}.review-score-who{background:var(--surface2);padding:8px;border-radius:4px;color:var(--ink2);font-size:12px;margin-bottom:10px}.review-score-actions{flex-wrap:wrap}@media(max-width:560px){.review-cat{padding:8px;font-size:11px}.review-cat strong{font-size:19px}.review-item{padding:10px}.review-item-buttons{width:100%}}
+</style><style>#ai-score-modal .modal.score-workspace{width:min(1080px,calc(100vw - 32px));max-width:1080px;max-height:92vh}
+#ai-score-modal .score-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding:0;overflow:hidden;min-height:0;flex:1 1 auto}
+#ai-score-modal .score-side{padding:20px;overflow-y:auto;min-width:0;min-height:0;overscroll-behavior:contain}
+#ai-score-modal .score-submission{background:var(--surface2);border-right:1px solid var(--border)}
+#ai-score-modal .score-rating{background:var(--surface)}
+#ai-score-modal .score-work-meta h3{font-size:19px;font-weight:650;margin:0 0 9px;color:var(--ink);overflow-wrap:anywhere}
+#ai-score-modal .score-work-meta .up-upload-time{margin:9px 0 0!important}
+#ai-score-modal .score-evidence-section{border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:13px;margin-top:12px}
+#ai-score-modal .score-evidence-section h4,.score-rating h4{font-size:13px;margin:0 0 9px;font-weight:650;color:var(--ink)}
+#ai-score-modal .score-evidence-text{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+#ai-score-modal .score-evidence-label{font-size:12px;color:var(--ink3);font-weight:500}
+#ai-score-modal .score-evidence-link+.score-evidence-link{border-top:1px solid var(--border);padding-top:11px;margin-top:11px}
+#ai-score-modal .score-evidence-open{display:inline-flex;align-items:center;gap:5px;text-decoration:none;border:1px solid var(--blue-bd);border-radius:4px;background:var(--blue-bg);color:var(--blue);padding:6px 10px;font-size:12px;font-weight:600;margin:5px 0}
+#ai-score-modal .score-evidence-open:hover{text-decoration:underline}
+#ai-score-modal .score-evidence-url{font-size:11px;line-height:1.5;color:var(--ink3);overflow-wrap:anywhere;user-select:text}
+#ai-score-modal .score-evidence-missing{color:var(--ink3);font-size:12px;display:inline-block;margin-top:4px}
+#ai-score-modal .score-login-box{background:var(--surface2);border-radius:4px;padding:9px 10px;margin-top:13px}
+#ai-score-modal .score-login-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start;font-size:12px}
+#ai-score-modal .score-login-row+.score-login-row{margin-top:9px}
+#ai-score-modal .score-login-value{user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;color:var(--ink)}
+#ai-score-modal .score-password-area{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#ai-score-modal .score-password-area [hidden]{display:none!important}
+#ai-score-modal .score-maker+.score-maker{border-top:1px solid var(--border);padding-top:9px;margin-top:9px}
+#ai-score-modal .score-maker-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--ink)}
+#ai-score-modal .score-maker-head b{font-family:var(--ffs);color:var(--blue)}
+#ai-score-modal .score-maker-note{margin-top:4px;font-size:12px;color:var(--ink3);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#ai-score-modal #ais-comment{min-height:115px;resize:vertical}
+#ai-score-modal .modal-foot{flex-wrap:wrap}
+@media(max-width:760px){#ai-score-modal .modal.score-workspace{max-height:92vh;width:calc(100vw - 18px);margin:9px}#ai-score-modal .score-layout{display:block;overflow-y:auto}#ai-score-modal .score-side{overflow:visible;padding:15px;min-height:auto}#ai-score-modal .score-submission{border-right:0;border-bottom:1px solid var(--border)}#ai-score-modal .modal-foot{padding:9px;gap:5px}#ai-score-modal .modal-foot button{padding:7px 10px;font-size:12px}}
+</style><style>.ai-progress-header{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.ai-progress-header strong{font-family:var(--ffs);font-size:15px;color:var(--green)}
+.ai-progress-track{width:100%;height:8px;background:var(--border);border-radius:10px;overflow:hidden;margin:6px 0}
+.ai-progress-track>div{height:100%;background:#36865b;border-radius:10px;transition:width .15s}
+.ai-progress-meta{font-size:11px;color:var(--ink3)}
+#ai-review-progress{margin-top:10px}
+#ais-person-progress{background:var(--surface2);border-radius:5px;padding:10px 11px;margin:0 0 12px}
+#ais-skip{margin-right:auto;color:var(--amber);border-color:var(--amber-bd)}
+#ais-skip[hidden]{display:none!important}
+.review-badge.skipped{color:#775316;background:#fff3d4;border-color:#e8c77b}
+.ai-global-modal{max-width:700px!important}
+.ai-global-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 18px}
+.ai-global-stat{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:5px}
+.ai-global-stat small{font-size:12px;color:var(--ink3)}
+.ai-global-stat strong{font-size:26px;font-family:var(--ffs);color:var(--ink)}
+.ai-global-row{display:grid;grid-template-columns:minmax(80px,145px) minmax(90px,1fr) 68px;align-items:center;gap:10px;border-top:1px solid var(--border);padding:10px 0}
+.ai-global-name{font-size:13px;font-weight:550;overflow-wrap:anywhere}
+.ai-global-bar small,.ai-global-numbers small{font-size:11px;color:var(--ink3)}
+.ai-global-numbers{text-align:right;display:flex;flex-direction:column;gap:3px}
+.ai-global-numbers b{font-family:var(--ffs);font-size:14px;color:var(--ink)}
+@media(max-width:520px){.ai-global-row{grid-template-columns:minmax(70px,90px) minmax(70px,1fr) 54px;gap:6px}.ai-global-stat{padding:8px}.ai-global-stat strong{font-size:20px}}
+</style></head>
 <body>
 
 <!-- LOGIN -->
@@ -416,14 +468,31 @@ body{font-family:var(--ff);background:var(--bg);color:var(--ink);font-size:14px;
   <div id="page-ai" class="page">
     <div class="page-hd"><h1>AI 作品</h1><p>上传作品 · 老师评分 · 绑定当期半年度，换期归零重算</p></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
-      <div style="display:flex;gap:6px" id="ai-filters">
-        <button class="filter-btn active" onclick="setAiFilter('all',this)">全部</button>
-        <button class="filter-btn" onclick="setAiFilter('pending',this)">待评</button>
-        <button class="filter-btn" onclick="setAiFilter('scored',this)">已评</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="ai-filters">
+        <button class="filter-btn active" data-status="all" onclick="setAiFilter('all',this)">全部</button>
+        <button class="filter-btn" data-status="mine" hidden onclick="setAiFilter('mine',this)">我的待评</button>
+        <button class="filter-btn" data-status="mine_done" hidden onclick="setAiFilter('mine_done',this)">我的已评</button>
+        <button class="filter-btn" data-status="skipped" hidden onclick="setAiFilter('skipped',this)">暂时跳过</button>
+        <button class="filter-btn" data-status="pending" onclick="setAiFilter('pending',this)">全体待评</button>
+        <button class="filter-btn" data-status="scored" onclick="setAiFilter('scored',this)">全体已评</button>
       </div>
       <button class="btn-add" onclick="openAiUpload()">＋ 上传作品</button>
     </div>
-    <div id="ai-rules"></div>
+    <div class="ai-review-controls">
+      <div id="ai-review-teacher-panel" class="ai-review-teacher-panel" hidden>
+        <label for="ai-review-teacher">当前评审老师</label>
+        <select id="ai-review-teacher" onchange="aiReviewTeacherChange(this.value)"><option value="">请选择当前评审老师</option></select>
+        <input id="ai-review-legacy" hidden list="ai-review-names" placeholder="输入历史评审老师姓名" onchange="aiReviewTeacherChange(this.value)" autocomplete="off"><datalist id="ai-review-names"></datalist>
+        <div id="ai-review-progress" class="up-help">请选择你的姓名后，再查看个人评分进度。</div>
+        <div style="margin-top:10px"><button class="filter-btn" onclick="aiGlobalOpen()">全体老师评审进度</button></div>
+      </div>
+      <div id="ai-review-categories" class="review-cats">
+        <button class="review-cat selected" data-category="all" aria-pressed="true" onclick="aiReviewSetCategory('all')">全部作品<strong>—</strong></button>
+        <button class="review-cat" data-category="work" aria-pressed="false" onclick="aiReviewSetCategory('work')">工作类型<strong>—</strong></button>
+        <button class="review-cat" data-category="personal" aria-pressed="false" onclick="aiReviewSetCategory('personal')">非工作类型<strong>—</strong></button>
+      </div>
+      <div class="review-tools"><input id="ai-review-search" placeholder="搜寻作品名称、制作人代号或昵称…" oninput="aiReviewSetSearch(this.value)" aria-label="搜寻作品"><select id="ai-review-sort" onchange="aiReviewSetSort(this.value)" aria-label="排序"><option value="new">最新上传优先</option><option value="old">最早上传优先</option><option value="progress">已提交评分数优先</option><option value="title">作品名称</option></select><select id="ai-review-view" onchange="aiReviewSetMode(this.value)" aria-label="显示模式"><option value="compact">精简列表</option><option value="full">完整作品</option></select></div>
+    </div><div id="ai-rules"></div>
     <div id="ai-summary" style="font-size:12px;color:var(--ink3);margin-bottom:12px"></div>
     <div id="ai-list"></div>
   </div>
@@ -442,6 +511,7 @@ body{font-family:var(--ff);background:var(--bg);color:var(--ink);font-size:14px;
       <button class="sort-btn" onclick="setEditSort('score',this)">公开分↓</button>
       <button class="sort-btn" onclick="setEditSort('jinsun',this)">金损↓</button>
       <button class="sort-btn" onclick="setEditSort('name',this)">姓名</button>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="filter-btn" onclick="monthlyOpenFull()">完整资料检视</button><button class="btn-add" onclick="monthlyOpenExport()">导出 Excel</button></div>
     </div>
     <div class="tbl-wrap" style="overflow-x:auto">
       <table class="tbl" style="table-layout:auto;min-width:1000px">
@@ -744,13 +814,19 @@ body{font-family:var(--ff);background:var(--bg);color:var(--ink);font-size:14px;
     <div class="modal-head"><h3 id="aiu-head">上传 AI 作品</h3><button onclick="closeModal('ai-upload-modal')">×</button></div>
     <div class="modal-body">
       <div class="form-row"><label>作品标题</label><input id="aiu-title" placeholder="例：排班自动化工具"></div>
+      <div class="form-row"><label>作品分类</label><select id="aiu-category" onchange="aiuUpdateCategory()"><option value="work">工作类型</option><option value="personal">非工作类型</option><option value="unknown" hidden>历史未分类</option></select></div>
       <div class="form-grid">
         <div class="form-row"><label>类型</label>
           <select id="aiu-type" onchange="aiuRenderHint()"></select>
         </div>
-        <div class="form-row"><label id="aiu-link-label">连结</label><input id="aiu-link" placeholder="https://..."></div>
+        <div class="form-row"><label id="aiu-link-label">影片连结</label><input id="aiu-link" placeholder="https://..."></div>
       </div>
       <div id="aiu-hint" style="font-size:11px;color:var(--ink3);margin:-6px 0 12px"></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:12px">
+        <div class="form-row"><label>作品连结（非必填）</label><input id="aiu-work-url" placeholder="https://..."></div>
+        <div class="form-grid"><div class="form-row"><label>帐号（非必填）</label><input id="aiu-work-account" placeholder="请输入作品专用测试帐号" autocomplete="off"></div><div class="form-row"><label>密码（非必填）</label><input id="aiu-work-password" type="password" placeholder="请输入作品专用测试密码" autocomplete="new-password"></div></div>
+        <div style="font-size:11px;color:var(--ink3)">如需登入，请提供作品专用的低权限测试帐号；请勿填写个人、公司或正式系统的密码。评审老师可查看。</div>
+      </div>
       <div class="form-row"><label>说明</label><textarea id="aiu-desc" placeholder="这个作品做了什么、解决什么问题…"></textarea></div>
       <div style="height:1px;background:var(--border);margin:14px 0"></div>
       <div class="form-row"><label id="aiu-maker-label">加入制作人</label>
@@ -769,14 +845,18 @@ body{font-family:var(--ff);background:var(--bg);color:var(--ink);font-size:14px;
 
 <!-- AI 评分 modal（老师端）-->
 <div class="modal-bg" id="ai-score-modal">
-  <div class="modal">
+  <div class="modal score-workspace">
     <div class="modal-head"><h3 id="ais-title">评分</h3><button onclick="closeModal('ai-score-modal')">×</button></div>
-    <div class="modal-body">
+    <div class="modal-body score-layout" id="ais-score-layout">
+      <div class="score-side score-submission" id="ais-submission" aria-label="学生上传的作品资料"></div>
+      <div class="score-side score-rating" id="ais-rating-panel">
+      <h4>作品评分</h4>
+      <div id="ais-person-progress"></div>
       <div id="ais-info" style="font-size:12px;color:var(--ink2);background:var(--surface2);border-radius:4px;padding:9px 11px;margin-bottom:14px;line-height:1.7"></div>
       <div id="ais-existing" style="margin-bottom:14px"></div>
       <div style="height:1px;background:var(--border);margin:14px 0"></div>
       <div class="form-grid">
-        <div class="form-row"><label>你的名字</label><input id="ais-name" placeholder="输入自己的名字" oninput="aisNameHint()" autocomplete="off"></div>
+        <div class="form-row"><label>当前评审老师</label><input id="ais-name" readonly placeholder="由作品列表选择" autocomplete="off"></div>
         <div class="form-row"><label id="ais-score-label">分数</label><input id="ais-score" type="number" step="0.5" placeholder="0"></div>
       </div>
       <div id="ais-name-hint" style="font-size:11px;margin:-8px 0 10px;line-height:1.6"></div>
@@ -793,14 +873,27 @@ body{font-family:var(--ff);background:var(--bg);color:var(--ink);font-size:14px;
         <div id="ais-pct"></div>
         <div id="ais-pct-total" style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--surface2);border-radius:4px;font-size:12px;margin-top:8px"></div>
       </div>
+      </div>
     </div>
     <div class="modal-foot">
-      <button class="btn-cancel" onclick="closeModal('ai-score-modal')">取消</button>
-      <button class="btn-modal-save" onclick="saveAiScore(this)">保存评分</button>
+      <button id="ais-skip" class="btn-cancel" hidden onclick="aiReviewSkipCurrent()">暂时跳过</button><button class="btn-cancel" onclick="closeModal('ai-score-modal')">取消</button>
+      <button id="ais-save-only" class="btn-cancel" onclick="aiReviewSave(this,false)">保存评分</button><button id="ais-save-next" class="btn-modal-save" onclick="aiReviewSave(this,true)">保存并评下一件 →</button>
     </div>
   </div>
 </div>
 
+<div class="modal-bg" id="ai-global-modal">
+ <div class="modal ai-global-modal">
+  <div class="modal-head"><h3>全体老师评审进度总览</h3><button onclick="closeModal('ai-global-modal')">×</button></div>
+  <div class="modal-body">
+   <div id="ai-global-period" class="up-help"></div>
+   <div class="ai-global-overview" id="ai-global-overview"></div>
+   <div id="ai-global-list"></div>
+   <p class="up-help" id="ai-global-note" style="margin-top:12px"></p>
+  </div>
+  <div class="modal-foot"><button class="btn-cancel" onclick="closeModal('ai-global-modal')">关闭</button><button class="btn-modal-save" onclick="aiGlobalOpen()">重新整理</button></div>
+ </div>
+</div>
 <!-- Period modal -->
 <div class="modal-bg" id="period-modal">
   <div class="modal">
@@ -906,6 +999,7 @@ body{font-family:var(--ff);background:var(--bg);color:var(--ink);font-size:14px;
 <div class="toast" id="toast"></div>
 
 <script>
+/* Local-only mock database. No external client or network requests. */
 const SUPABASE_URL='https://qbanwcdutejyjddolhrm.supabase.co';
 // 注意：这里只能放 publishable / anon key（设计上就是安全、可公开的）。
 // 绝对不要把 secret / service_role key 放在这份前端文件里 —— 那把钥匙能绕过所有权限检查，
@@ -1052,6 +1146,7 @@ async function doLogin(){
     btn.textContent='登入';btn.disabled=false;
     return;
   }
+  currentUser=data.user;
   const profile=await fetchProfileByUser(data.user);
   const role=profile?.role||'viewer';
   currentProfile={
@@ -2934,7 +3029,7 @@ async function loadAuditLogs(){
     :'<div style="color:var(--ink3);padding:20px;text-align:center">尚无操作记录</div>';
 }
 
-function closeModal(id){document.getElementById(id).classList.remove('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='ai-score-modal'){const p=document.getElementById('ais-submission');if(p)p.innerHTML='';}if(id==='ai-global-modal'){for(const x of ['ai-global-overview','ai-global-list','ai-global-note','ai-global-period'])document.getElementById(x).innerHTML='';}}
 function toast(msg,isErr=false){
   const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(isErr?' err':'');
   void t.offsetWidth;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
@@ -2972,6 +3067,213 @@ let aisWorkId=null;
 let aiOpenScores=new Set();   // 哪几件作品的评分明细被展开了
 
 const r1=v=>Math.round(v*10)/10;
+/* AI review UI: inferred classification; no extra database column or scoring change. */
+const AI_REVIEW={category:'all',teacher:'',period:null,search:'',sort:'new',mode:'compact',expanded:new Set(),saving:false};
+/* Skips are a reviewer-specific queue preference, not an assessment score. Persist in the reviewer’s current browser; skips are not scores. */
+const AI_SKIP_KEY='assessment-v5-review-skips';
+let aiSkipMemory={};
+function aiSkipRead(){
+ try{const v=JSON.parse(localStorage.getItem(AI_SKIP_KEY)||'{}');if(v&&typeof v==='object')aiSkipMemory=v;}catch(e){}
+ return aiSkipMemory;
+}
+function aiSkipScope(name=AI_REVIEW.teacher,pid=currentPeriodId,teachers=UP.teachers){
+ if(!name||pid==null)return '';
+ const teacher=teachers.find(t=>t.name===name);
+ return JSON.stringify([String(pid),teacher?.id!=null?'id:'+String(teacher.id):'name:'+name]);
+}
+function aiSkipIds(name=AI_REVIEW.teacher,pid=currentPeriodId){
+ const key=aiSkipScope(name,pid);if(!key)return new Set();
+ const a=aiSkipRead()[key];return new Set(Array.isArray(a)?a.map(String):[]);
+}
+function aiSkipSet(id,skip,name=AI_REVIEW.teacher,pid=currentPeriodId){
+ const key=aiSkipScope(name,pid);if(!key)return false;
+ const db=aiSkipRead(),ids=aiSkipIds(name,pid);if(skip)ids.add(String(id));else ids.delete(String(id));
+ db[key]=[...ids];aiSkipMemory=db;
+ try{localStorage.setItem(AI_SKIP_KEY,JSON.stringify(db));}catch(e){console.warn('本机暂时跳过仅保留在当前页面')}
+ return true;
+}
+function aiIsSkipped(id,name=AI_REVIEW.teacher,pid=currentPeriodId){
+ return !!name&&aiSkipIds(name,pid).has(String(id))&&!aiReviewScored(id,name);
+}
+function aiReviewStats(works,teacher,scores=aiScores,teachers=UP.teachers,fullReview=UP.options.full_review,skips=new Set()){
+ const done=teacher?works.filter(w=>aiReviewScored(w.id,teacher,scores,teachers,fullReview)).length:0;
+ const skipped=teacher?works.filter(w=>skips.has(String(w.id))&&!aiReviewScored(w.id,teacher,scores,teachers,fullReview)).length:0;
+ return {total:works.length,done,pending:works.length-done,skipped,pct:works.length?Math.round(done/works.length*1000)/10:0};
+}
+function aiCurrentStats(){
+ const scope=aiReviewFilterRows(aiWorks,{...AI_REVIEW,status:'all'});
+ return aiReviewStats(scope,AI_REVIEW.teacher,aiScores,UP.teachers,UP.options.full_review,aiSkipIds());
+}
+function aiProgressBar(stats,label){
+ const width=Math.max(0,Math.min(100,stats.pct));
+ return `<div class="ai-progress-header"><span>${upEsc(label)}　已评 ${stats.done} / ${stats.total} 件</span><strong>${stats.pct}%</strong></div><div class="ai-progress-track" role="progressbar" aria-label="个人评分完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${stats.pct}"><div style="width:${width}%"></div></div><div class="ai-progress-meta">待评 ${stats.pending} 件${stats.skipped?'（其中暂时跳过 '+stats.skipped+' 件）':''}</div>`;
+}
+function aiReviewPersonalProgress(){
+ const box=document.getElementById('ai-review-progress');if(!box)return;
+ box.innerHTML=AI_REVIEW.teacher?aiProgressBar(aiCurrentStats(),'当前分类及搜索范围'):'请选择你的姓名后，再查看个人评分进度。';
+}
+function aiScoreProgressUpdate(id){
+ const box=document.getElementById('ais-person-progress'),button=document.getElementById('ais-skip');if(!box||!button)return;
+ if(!upAdmin()||!AI_REVIEW.teacher){box.innerHTML='';button.hidden=true;return;}
+ box.innerHTML=aiProgressBar(aiCurrentStats(),AI_REVIEW.teacher);
+ const scored=aiReviewScored(id,AI_REVIEW.teacher),skipped=aiIsSkipped(id);
+ button.hidden=scored;button.disabled=AI_REVIEW.saving;button.textContent=skipped?'恢复待评':'暂时跳过';
+}
+function aiReviewSkipCurrent(){
+ if(AI_REVIEW.saving||!aiReviewEnsureTeacher())return;
+ const id=aisWorkId,name=AI_REVIEW.teacher;
+ if(!aiWorks.some(w=>String(w.id)===String(id))||aiReviewScored(id,name))return;
+ if(aiIsSkipped(id,name)){
+  aiSkipSet(id,false);renderAiWorks();aiScoreProgressUpdate(id);toast('已恢复待评；可继续评分');return;
+ }
+ const changed=!!document.getElementById('ais-score').value||!!document.getElementById('ais-comment').value.trim()||[...document.querySelectorAll('.ais-pct-in')].some(x=>Number(x.value)!==Number(x.dataset.base));
+ if(changed&&!confirm('暂时跳过将不会保存本次填写的分数或评语。确定跳过？'))return;
+ const before=aiReviewList(aiWorks,aiFilter==='mine_done'?'all':aiFilter).map(w=>w.id);
+ aiSkipSet(id,true);
+ closeModal('ai-score-modal');renderAiWorks();
+ const next=aiReviewNextId(before,id,aiReviewCandidates().map(w=>w.id));
+ if(next==null){toast('已暂时跳过；当前范围暂无其他可连续评审作品。可在「暂时跳过」筛选中继续处理');return;}
+ toast('已暂时跳过（未计分）');openAiScore(Number(next));
+}
+function aiGlobalStats(works,scores,teachers,fullReview){
+ // Current expected-teacher roster controls global completion. For older periods, trust work status
+ // and report individual historic reviewers; they are not an authoritative expected-roster.
+ const names=fullReview?teachers.map(t=>t.name):[...new Set([...teachers.map(t=>t.name),...scores.map(s=>s.teacher_name).filter(Boolean)])];
+ const done=fullReview?works.filter(w=>names.length>0&&names.every(n=>aiReviewScored(w.id,n,scores,teachers,true))).length:works.filter(w=>w.status==='scored').length;
+ return {total:works.length,done,pending:works.length-done,teachers:names.map(name=>({name,...aiReviewStats(works,name,scores,teachers,fullReview)}))};
+}
+function aiGlobalRender(){
+ const data=aiGlobalStats(aiWorks,aiScores,UP.teachers,UP.options.full_review);
+ document.getElementById('ai-global-period').textContent=(periods.find(p=>p.id===currentPeriodId)?.name||'当前期间')+' · 全部作品'+(UP.options.full_review?'':'（历史评审规则）');
+ document.getElementById('ai-global-overview').innerHTML=[['作品总数',data.total],['全体已评',data.done],['尚待完成',data.pending]].map(([label,n])=>`<div class="ai-global-stat"><small>${upEsc(label)}</small><strong>${n}</strong></div>`).join('');
+ document.getElementById('ai-global-list').innerHTML=data.teachers.length?data.teachers.map(t=>`<div class="ai-global-row"><div class="ai-global-name">${upEsc(t.name)}</div><div class="ai-global-bar"><div class="ai-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${t.pct}" aria-label="${upEsc(t.name)}评分完成率"><div style="width:${t.pct}%"></div></div><small>尚未评审 ${t.pending} 件</small></div><div class="ai-global-numbers"><b>${t.done}/${t.total}</b><small>${t.pct}%</small></div></div>`).join(''):'<div class="loading-state">尚未设置应评老师</div>';
+ document.getElementById('ai-global-note').textContent=UP.options.full_review?'以当期应评老师名单及已保存的评分统计。0 分计为已提交；未评及暂时跳过均未完成。':'历史期间未启用全员评审；个人进度按已记录的老师统计，不代表应评老师名单。';
+}
+async function aiGlobalOpen(){
+ if(!upRequireAdmin()||UP.busy||AI_REVIEW.saving)return;
+ const pid=currentPeriodId,uid=currentProfile?.id,modal=document.getElementById('ai-global-modal');
+ modal.classList.add('open');
+ document.getElementById('ai-global-period').textContent='正在读取当期资料…';
+ document.getElementById('ai-global-overview').innerHTML='';document.getElementById('ai-global-list').innerHTML='';document.getElementById('ai-global-note').textContent='';
+ try{
+  const error=await loadAiData();
+  if(!upAdmin()||currentPeriodId!==pid||currentProfile?.id!==uid||!modal.classList.contains('open'))return;
+  if(error||aiDataPeriod!==pid){document.getElementById('ai-global-period').textContent='资料载入失败，请重新整理';return;}
+  aiGlobalRender();renderAiWorks();
+ }catch(e){if(modal.classList.contains('open'))document.getElementById('ai-global-period').textContent='资料载入失败：'+e.message;}
+}
+
+const aiReviewCategory=type=>type==='non_work'?'personal':['hands_on','requirement','bug','suggestion'].includes(type)?'work':'unknown';
+const aiReviewCategoryLabel=type=>({work:'工作类型',personal:'非工作类型',unknown:'未分类'}[aiReviewCategory(type)]);
+function aiReviewScored(workId,name,rows=aiScores,teachers=UP.teachers,fullReview=UP.options.full_review){
+ if(!name)return false;
+ const t=teachers.find(x=>x.name===name);
+ return rows.some(s=>String(s.work_id)===String(workId)&&((t&&s.teacher_id!=null)?String(s.teacher_id)===String(t.id):s.teacher_name===name)&&(fullReview?(!s.abstain&&s.score!=null):(s.abstain||s.score!=null)));
+}
+function aiReviewFilterRows(works,options,makers=aiMakers,staff=staffScores,scores=aiScores,teachers=UP.teachers,fullReview=UP.options.full_review){
+ const {category='all',status='all',teacher='',search='',sort='new',skippedIds=new Set()}=options;
+ const q=search.trim().toLowerCase(),staffMap=new Map(staff.map(d=>[String(d.staff_id),d]));
+ const names=new Map();for(const m of makers){const d=staffMap.get(String(m.staff_id));const value=d?[d.code,d.name,d.nickname,personCode(d)].filter(Boolean).join(' '):String(m.staff_id);names.set(String(m.work_id),(names.get(String(m.work_id))||'')+' '+value);}
+ const count=w=>scores.filter(s=>String(s.work_id)===String(w.id)&&!s.abstain&&s.score!=null).length;
+ let out=works.filter(w=>(category==='all'||aiReviewCategory(w.work_type)===category)&&(!q||[w.title,names.get(String(w.id)),AI_TYPES[w.work_type]?.label,aiReviewCategoryLabel(w.work_type)].join(' ').toLowerCase().includes(q))&&(status==='all'||(status==='mine'?!!teacher&&!aiReviewScored(w.id,teacher,scores,teachers,fullReview):status==='mine_done'?!!teacher&&aiReviewScored(w.id,teacher,scores,teachers,fullReview):status==='skipped'?!!teacher&&skippedIds.has(String(w.id))&&!aiReviewScored(w.id,teacher,scores,teachers,fullReview):w.status===status)));
+ const ts=w=>Date.parse(w.created_at)||0, newest=(a,b)=>ts(b)-ts(a)||Number(b.id)-Number(a.id);
+ return out.sort((a,b)=>sort==='old'?-newest(a,b):sort==='progress'?count(b)-count(a)||newest(a,b):sort==='title'?String(a.title||'').localeCompare(String(b.title||''),'zh')||newest(a,b):newest(a,b));
+}
+function aiReviewList(works=aiWorks,status=aiFilter){
+ const admin=upAdmin();
+ return aiReviewFilterRows(works,{...AI_REVIEW,status:!admin&&['mine','mine_done','skipped'].includes(status)?'all':status,teacher:admin?AI_REVIEW.teacher:'',skippedIds:admin?aiSkipIds():new Set()});
+}
+function aiReviewCandidates(works=aiWorks,status=aiFilter){
+ if(!AI_REVIEW.teacher)return [];
+ return aiReviewList(works,status==='mine_done'?'all':status).filter(w=>!aiReviewScored(w.id,AI_REVIEW.teacher)&&(status==='skipped'||!aiIsSkipped(w.id)));
+}
+function aiReviewNextId(beforeIds,currentId,eligibleIds){
+ const i=beforeIds.findIndex(x=>String(x)===String(currentId)),eligible=new Set(eligibleIds.map(String));
+ const order=i<0?beforeIds:[...beforeIds.slice(i+1),...beforeIds.slice(0,i)];
+ return order.find(id=>String(id)!==String(currentId)&&eligible.has(String(id)))??eligibleIds.find(id=>String(id)!==String(currentId))??null;
+}
+function aiReviewSetCategory(category){AI_REVIEW.category=category;AI_REVIEW.expanded.clear();renderAiWorks();}
+function aiReviewSetSearch(v){AI_REVIEW.search=v;renderAiWorks();}
+function aiReviewSetSort(v){AI_REVIEW.sort=v;renderAiWorks();}
+function aiReviewSetMode(v){AI_REVIEW.mode=v;renderAiWorks();}
+function aiReviewTeacherChange(value){
+ if(!upRequireAdmin())return;
+ if(AI_REVIEW.saving)return;
+ const v=String(value||'').trim();
+ if(UP.options.full_review&&v&&!UP.teachers.some(t=>t.name===v)){toast('请选择应评老师',true);return;}
+ AI_REVIEW.teacher=v;
+ // Do not persist names in localStorage: shared login requires an explicit choice each fresh page.
+ if(!v&&['mine','mine_done','skipped'].includes(aiFilter))aiFilter='all';
+ renderAiWorks();
+}
+function aiReviewEnsureTeacher(){
+ if(!upRequireAdmin())return false;
+ if(AI_REVIEW.period!==currentPeriodId||!AI_REVIEW.teacher||(UP.options.full_review&&!UP.teachers.some(t=>t.name===AI_REVIEW.teacher))){
+  toast('请先选择当前评审老师',true);document.getElementById(UP.options.full_review?'ai-review-teacher':'ai-review-legacy')?.focus();return false;
+ }return true;
+}
+function aiReviewSyncControls(){
+ const admin=upAdmin(),period=currentPeriodId;
+ if(AI_REVIEW.period!==period){AI_REVIEW.period=period;AI_REVIEW.teacher='';AI_REVIEW.expanded.clear();if(['mine','mine_done','skipped'].includes(aiFilter))aiFilter='all';}
+ if(!admin||UP.options.full_review&&!UP.teachers.some(t=>t.name===AI_REVIEW.teacher)){AI_REVIEW.teacher='';if(['mine','mine_done','skipped'].includes(aiFilter))aiFilter='all';}
+ const panel=document.getElementById('ai-review-teacher-panel');panel.hidden=!admin;
+ const pick=document.getElementById('ai-review-teacher'),legacy=document.getElementById('ai-review-legacy');
+ if(admin){
+  pick.hidden=!UP.options.full_review;legacy.hidden=!!UP.options.full_review;
+  const names=[...new Set(UP.teachers.map(t=>t.name))];if(!UP.options.full_review)for(const s of aiScores){if(s.teacher_name&&!names.includes(s.teacher_name))names.push(s.teacher_name);}
+  const opts='<option value="">请选择当前评审老师</option>'+names.map(n=>`<option value="${upEsc(n)}">${upEsc(n)}</option>`).join('');
+  if(pick.dataset.options!==opts){pick.innerHTML=opts;pick.dataset.options=opts;}pick.value=AI_REVIEW.teacher;legacy.value=AI_REVIEW.teacher;
+  document.getElementById('ai-review-names').innerHTML=names.map(n=>`<option value="${upEsc(n)}"></option>`).join('');
+  aiReviewPersonalProgress();
+ }
+ for(const b of document.querySelectorAll('#ai-filters [data-status]')){b.classList.toggle('active',b.dataset.status===aiFilter);if(['mine','mine_done','skipped'].includes(b.dataset.status))b.hidden=!admin;}
+ for(const b of document.querySelectorAll('#ai-review-categories [data-category]')){const cat=b.dataset.category;b.classList.toggle('selected',cat===AI_REVIEW.category);b.setAttribute('aria-pressed',String(cat===AI_REVIEW.category));b.querySelector('strong').textContent=aiWorks.filter(w=>cat==='all'||aiReviewCategory(w.work_type)===cat).length;}
+ document.getElementById('ai-review-sort').value=AI_REVIEW.sort;
+ document.getElementById('ai-review-view').value=AI_REVIEW.mode;document.getElementById('ai-review-view').hidden=!admin;
+ const progress=document.querySelector('#ai-review-sort option[value="progress"]');if(progress)progress.hidden=!admin;
+ // Leave the search input untouched while typing, preserving caret position.
+ const s=document.getElementById('ai-review-search');if(s.value!==AI_REVIEW.search)s.value=AI_REVIEW.search;
+}
+function aiReviewToggle(id,btn){
+ if(AI_REVIEW.expanded.has(id))AI_REVIEW.expanded.delete(id);else AI_REVIEW.expanded.add(id);
+ const body=document.getElementById('ai-review-body-'+id);if(body)body.hidden=!AI_REVIEW.expanded.has(id);
+ btn.setAttribute('aria-expanded',String(AI_REVIEW.expanded.has(id)));btn.textContent=AI_REVIEW.expanded.has(id)?'收起作品 ▲':'展开作品 ▼';
+}
+function aiReviewWrap(w,body,teacher){
+ if(!teacher||AI_REVIEW.mode==='full')return '<div class="review-full">'+body+'</div>';
+ const maker=aiMakers.filter(m=>m.work_id===w.id).map(m=>aiStaffName(m.staff_id)).join('、');
+ const reviewed=aiReviewScored(w.id,AI_REVIEW.teacher),skipped=aiIsSkipped(w.id),personal=AI_REVIEW.teacher?(reviewed?'我已评':skipped?'暂时跳过':'我未评'):'未选老师';
+ const open=AI_REVIEW.expanded.has(w.id),type=AI_TYPES[w.work_type]?.label||w.work_type;
+ const day=w.created_at?new Date(w.created_at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}):'日期未记录';
+ return `<article class="review-item"><div class="review-item-head"><div class="review-item-title"><b>${upEsc(w.title)}</b><small>${upEsc(maker||'未记录制作人')} · ${upEsc(type)} · ${upEsc(day)}</small><div class="review-tagline"><span class="review-category">${aiReviewCategoryLabel(w.work_type)}</span><span class="review-badge ${w.status==='scored'?'done':'pending'}">全体${w.status==='scored'?'已评':'待评'}</span><span class="review-badge ${reviewed?'done':skipped?'skipped':'pending'}">${personal}</span></div></div><div class="review-item-buttons"><button class="btn-add" onclick="openAiScore(${w.id})">${reviewed?'修改我的评分':'评分'}</button><button class="filter-btn" aria-expanded="${open}" aria-controls="ai-review-body-${w.id}" onclick="aiReviewToggle(${w.id},this)">${open?'收起作品 ▲':'展开作品 ▼'}</button></div></div><div class="review-inner" id="ai-review-body-${w.id}" ${open?'':'hidden'}>${body}</div></article>`;
+}
+async function aiReviewSave(btn,advance){
+ if(AI_REVIEW.saving||!aiReviewEnsureTeacher())return;
+ const selected=AI_REVIEW.teacher,pid=currentPeriodId,id=aisWorkId,uid=currentProfile?.id;
+ if(document.getElementById('ais-name').value.trim()!==selected){toast('评审老师已变更，请关闭评分窗口后重新开启',true);return;}
+ const before=aiReviewList(aiWorks,aiFilter==='mine_done'?'all':aiFilter).map(w=>w.id);
+ AI_REVIEW.saving=true;const buttons=[document.getElementById('ais-save-only'),document.getElementById('ais-save-next'),document.getElementById('ais-skip')];buttons.forEach(b=>b.disabled=true);
+ let success=false;
+ try{success=await saveAiScore(btn)===true;}catch(e){toast('评分保存流程异常：'+e.message,true);}
+ finally{AI_REVIEW.saving=false;buttons.forEach(b=>b.disabled=false);}
+ if(!success)return;
+ if(!upAdmin()||currentProfile?.id!==uid||currentPeriodId!==pid||AI_REVIEW.teacher!==selected||!document.getElementById('page-ai').classList.contains('active'))return;
+ if(aiDataPeriod!==pid||!aiReviewScored(id,selected)){toast('评分已提交，但无法确认最新评审状态，请重新载入作品后继续',true);return;}
+ aiSkipSet(id,false);renderAiWorks();
+ if(!advance)return;
+ const ids=aiReviewCandidates().map(w=>w.id),next=aiReviewNextId(before,id,ids);
+ if(next==null){const stats=aiCurrentStats();toast(stats.skipped?'评分已保存；当前范围暂无其他可连续评审作品，可在「暂时跳过」筛选中继续处理':'评分已保存；当前范围内没有其他待评作品');return;}
+ openAiScore(Number(next));
+}
+function aiuUpdateCategory(preferred){
+ const category=document.getElementById('aiu-category').value,select=document.getElementById('aiu-type'),current=preferred||select.value;
+ let types=Object.entries(AI_TYPES).filter(([k])=>aiReviewCategory(k)===category);
+ if(category==='unknown'&&preferred&&!AI_TYPES[preferred])types=[[preferred,{label:preferred}]];
+ select.innerHTML=types.map(([k,v])=>`<option value="${upEsc(k)}">${upEsc(v.label)}${aiIsTeacher()&&v.cap!=null?'（上限'+v.cap+'）':''}</option>`).join('');
+ if(types.some(([k])=>k===current))select.value=current;
+ aiuRenderHint();
+}
+
 function aiIsTeacher(){return currentProfile?.role==='admin'}
 function aiStaffName(id){
   const d=staffScores.find(x=>x.staff_id===id);
@@ -3006,6 +3308,7 @@ async function loadAiWorks(){
   renderAiWorks();
 }
 function setAiFilter(v,el){
+  if(['mine','mine_done','skipped'].includes(v)&&!aiReviewEnsureTeacher())return;
   aiFilter=v;
   document.querySelectorAll('#ai-filters .filter-btn').forEach(b=>b.classList.toggle('active',b===el));
   renderAiWorks();
@@ -3197,17 +3500,18 @@ function renderAiWorks(){
   renderAiRules();
   const box=document.getElementById('ai-list');
   const teacher=aiIsTeacher();
-  const list=aiWorks.filter(w=>aiFilter==='all'||w.status===aiFilter);
+  aiReviewSyncControls();
+  const list=aiReviewList();
 
   const totals=aiPersonTotals();
   const names=Object.keys(totals).sort((a,b)=>totals[b]-totals[a]);
   document.getElementById('ai-summary').innerHTML=
-    `共 ${aiWorks.length} 件作品`+
+    `当前显示 ${list.length} / ${aiWorks.length} 件作品`+
     (names.length?`　·　个人累计（上限 ${AI_PERSON_CAP}）：`+names.slice(0,8).map(k=>
       `<span style="color:var(--ink2)">${upEsc(aiStaffName(Number(k)))} <b style="font-family:var(--ffs)">${totals[k]}</b></span>`).join('、')
       +(names.length>8?` 等 ${names.length} 人`:''):'');
 
-  if(!list.length){box.innerHTML='<div class="loading-state">尚无作品</div>';return}
+  if(!list.length){box.innerHTML='<div class="loading-state">没有符合当前筛选条件的作品</div>';return}
 
   box.innerHTML=list.map(w=>{
     const t=AI_TYPES[w.work_type]||{label:w.work_type,cap:20};
@@ -3249,7 +3553,8 @@ function renderAiWorks(){
     }
 
     const isReport=t.kind==='report';
-    return `<div style="background:${isReport?'var(--surface2)':'var(--surface)'};border:1px solid var(--border);${isReport?'border-left:3px solid var(--amber-bd);':''}border-radius:var(--r);padding:14px 16px;margin-bottom:10px"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span style="font-weight:500;font-size:14px">${(w.title||'').replace(/</g,'&lt;')}</span><span style="font-size:10px;padding:2px 8px;border-radius:3px;background:${isReport?'var(--amber-bg)':'var(--surface2)'};color:${isReport?'var(--amber)':'var(--ink3)'};border:1px solid ${isReport?'var(--amber-bd)':'var(--border)'}">${isReport?'回报・建议':'AI 作品'}</span><span style="font-size:10px;padding:2px 8px;border-radius:3px;background:var(--blue-bg);border:1px solid var(--blue-bd);color:var(--blue)">${upEsc(t.label)}${teacher?` · 上限${t.cap}`:''}</span>${statusTag}</div>${upAiUploadedAt(w.created_at)}${w.description?`<div style="font-size:12px;color:var(--ink3);margin-bottom:6px;line-height:1.6">${w.description.replace(/</g,'&lt;')}</div>`:''}<div>${makerHtml}</div>${upWorkLink(link)}${(()=>{const ns=aiMakers.filter(m=>m.work_id===w.id&&m.note);return ns.length?`<div style="margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.7">${ns.map(m=>`<div>${upEsc(aiStaffName(m.staff_id))}：${(m.note||'').replace(/</g,'&lt;')}</div>`).join('')}</div>`:'';})()}${teacherBlock}</div>`;
+    const body=`<div style="background:${isReport?'var(--surface2)':'var(--surface)'};border:1px solid var(--border);${isReport?'border-left:3px solid var(--amber-bd);':''}border-radius:var(--r);padding:14px 16px;margin-bottom:10px"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span style="font-weight:500;font-size:14px">${(w.title||'').replace(/</g,'&lt;')}</span><span style="font-size:10px;padding:2px 8px;border-radius:3px;background:${isReport?'var(--amber-bg)':'var(--surface2)'};color:${isReport?'var(--amber)':'var(--ink3)'};border:1px solid ${isReport?'var(--amber-bd)':'var(--border)'}">${isReport?'回报・建议':'AI 作品'}</span><span style="font-size:10px;padding:2px 8px;border-radius:3px;background:var(--blue-bg);border:1px solid var(--blue-bd);color:var(--blue)">${upEsc(t.label)}${teacher?` · 上限${t.cap}`:''}</span>${statusTag}<span class="review-category">${aiReviewCategoryLabel(w.work_type)}</span>${teacher&&aiIsSkipped(w.id)?'<span class="review-badge skipped">暂时跳过</span>':''}</div>${upAiUploadedAt(w.created_at)}${w.description?`<div style="font-size:12px;color:var(--ink3);margin-bottom:6px;line-height:1.6">${w.description.replace(/</g,'&lt;')}</div>`:''}<div>${makerHtml}</div>${upWorkLink(link,'影片连结')}${upExtraWorkLinks(link,teacher)}${(()=>{const ns=aiMakers.filter(m=>m.work_id===w.id&&m.note);return ns.length?`<div style="margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.7">${ns.map(m=>`<div>${upEsc(aiStaffName(m.staff_id))}：${(m.note||'').replace(/</g,'&lt;')}</div>`).join('')}</div>`:'';})()}${teacherBlock}</div>`;
+    return aiReviewWrap(w,body,teacher);
   }).join('');
 }
 
@@ -3264,11 +3569,14 @@ function openAiUpload(workId){
   document.getElementById('aiu-title').value=w?(w.title||''):'';
   document.getElementById('aiu-link').value=w?((aiLinks.find(l=>l.work_id===w.id)||{}).link||''):'';
   document.getElementById('aiu-desc').value=w?(w.description||''):'';
+  const extra=w?aiLinks.find(l=>l.work_id===w.id)||{}:{};
+  document.getElementById('aiu-work-url').value=extra.work_url||'';
+  document.getElementById('aiu-work-account').value=extra.work_account||'';
+  document.getElementById('aiu-work-password').value=extra.work_password||'';
   // 学生看不到各类型的上限分数——知道哪个类型分数高，
   // 就会倾向全部都选「实际动手做」，类型分级会失去意义。
-  const showCap=aiIsTeacher();
-  document.getElementById('aiu-type').innerHTML=Object.entries(AI_TYPES)
-    .map(([k,v])=>`<option value="${k}">${v.label}${showCap?`（上限${v.cap}）`:''}</option>`).join('');
+  document.getElementById('aiu-category').value=w?aiReviewCategory(w.work_type):'work';
+  aiuUpdateCategory(w?.work_type);
   const opts=[...staffScores].sort((a,b)=>(a.code||'').localeCompare(b.code||''));
   document.getElementById('aiu-pick').innerHTML='<option value="">＋ 选择制作人…</option>'+
     opts.map(d=>`<option value="${d.staff_id}">${upEsc(personCode(d))}${d.nickname?' '+upEsc(d.nickname):''}</option>`).join('');
@@ -3287,7 +3595,7 @@ function aiuRenderHint(){
   const isReport=t&&t.kind==='report';
   const lab=document.getElementById('aiu-link-label');
   const inp=document.getElementById('aiu-link');
-  if(lab)lab.textContent=isReport?'连结或向谁反应':'连结';
+  if(lab)lab.textContent=isReport?'影片连结／回报说明':'影片连结';
   if(inp)inp.placeholder=isReport?'截图连结，或写「已向 OOO 反应」':'https://...';
   const mkLab=document.getElementById('aiu-maker-label');
   if(mkLab)mkLab.textContent=isReport?'加入提出人':'加入制作人';
@@ -3329,20 +3637,24 @@ async function saveAiWork(btn){
   const title=document.getElementById('aiu-title').value.trim();
   const link=document.getElementById('aiu-link').value.trim();
   const type=document.getElementById('aiu-type').value;
+  if(!AI_TYPES[type]||aiReviewCategory(type)!==document.getElementById('aiu-category').value){toast('请选择有效的作品分类及类型',true);return;}
   const desc=document.getElementById('aiu-desc').value.trim();
   if(!title){toast('请填写作品标题',true);return}
-  if(!link){toast('请填写连结',true);return}
+  if(!link){toast('请填写影片连结或回报说明',true);return}
   if(!aiuMakers.length){toast('至少要选一位制作人',true);return}
   const sum=r1(aiuMakers.reduce((a,m)=>a+(m.pct||0),0));
   if(Math.abs(sum-100)>=0.005){toast('贡献百分比加总必须等於 100，目前 '+sum,true);return}
   if(aiuMakers.some(m=>!(m.pct>0))){toast('每位制作人的贡献必须大於 0',true);return}
   btn.disabled=true;
   const makers=aiuMakers.map(m=>({staff_id:m.staff_id,pct:m.pct,note:(m.note||'').trim()}));
+  const extra={p_work_url:document.getElementById('aiu-work-url').value.trim(),p_work_account:document.getElementById('aiu-work-account').value.trim(),p_work_password:document.getElementById('aiu-work-password').value};
+  if(extra.p_work_url.length>4096||extra.p_work_account.length>512||extra.p_work_password.length>2048){btn.disabled=false;toast('作品连结、帐号或密码超出长度限制',true);return}
+  if(extra.p_work_url){try{const u=new URL(extra.p_work_url);if(!['http:','https:'].includes(u.protocol))throw Error()}catch{btn.disabled=false;toast('作品连结须为 http 或 https 网址',true);return}}
   const {error}=aiuEditId
-    ? await sb.rpc('ai_work_update',{p_work_id:aiuEditId,p_title:title,p_work_type:type,
-        p_description:desc,p_link:link,p_makers:makers})
-    : await sb.rpc('ai_work_submit',{p_period_id:currentPeriodId,p_title:title,p_work_type:type,
-        p_description:desc,p_link:link,p_makers:makers});
+    ? await sb.rpc('ai_work_update_v5',{p_work_id:aiuEditId,p_title:title,p_work_type:type,
+        p_description:desc,p_link:link,p_makers:makers,...extra})
+    : await sb.rpc('ai_work_submit_v5',{p_period_id:currentPeriodId,p_title:title,p_work_type:type,
+        p_description:desc,p_link:link,p_makers:makers,...extra});
   btn.disabled=false;
   if(error){toast((aiuEditId?'保存失败：':'送出失败：')+error.message,true);return}
   const tl=(AI_TYPES[type]||{}).label||type;
@@ -3383,20 +3695,65 @@ async function deleteAiWork(workId){
 `:'')+
     `这个动作无法复原。`;
   if(!confirm(msg))return;
-  const {error}=await sb.from('ai_works').delete().eq('id',workId);
+  const {error}=await sb.rpc('ai_work_delete_v5',{p_work_id:workId,p_reviewer:AI_REVIEW.teacher||''});
   if(error){toast('删除失败：'+error.message,true);return}
   logAudit(w.title,'AI作品·删除',
     `${(AI_TYPES[w.work_type]||{}).label||w.work_type}｜${n} 笔评分｜${mk} 位制作人`,'已删除');
   toast('已删除「'+w.title+'」');loadAiWorks();
 }
 
+/* Teacher score workspace: the submitted work and scoring form share one modal. */
+function aiScoreEvidenceLink(label,value,buttonText){
+ const raw=String(value??'').trim();
+ if(!raw)return `<div class="score-evidence-link"><div class="score-evidence-label">${upEsc(label)}</div><span class="score-evidence-missing">未填写</span></div>`;
+ let url=null;
+ try{const u=new URL(raw);if(['http:','https:'].includes(u.protocol))url=u.href;}catch(e){}
+ return `<div class="score-evidence-link"><div class="score-evidence-label">${upEsc(label)}</div>${url?`<a class="score-evidence-open" href="${upEsc(url)}" target="_blank" rel="noopener noreferrer">${upEsc(buttonText)} ↗</a><div class="score-evidence-url">${upEsc(raw)}</div>`:`<div class="score-evidence-text">${upEsc(raw)}</div>`}</div>`;
+}
+function aiScoreSubmissionHtml(work,links,makers,teacher){
+ if(!teacher||!work)return '';
+ const record=links.find(l=>String(l.work_id)===String(work.id))||{};
+ const people=makers.filter(m=>String(m.work_id)===String(work.id));
+ const type=AI_TYPES[work.work_type]?.label||work.work_type||'未分类';
+ const isReport=AI_TYPES[work.work_type]?.kind==='report';
+ const password=String(record.work_password??'');
+ return `<div class="score-work-meta"><h3>${upEsc(work.title||'未命名作品')}</h3><div class="review-tagline"><span class="review-category">${upEsc(aiReviewCategoryLabel(work.work_type))}</span><span class="review-badge">${upEsc(type)}</span></div>${upAiUploadedAt(work.created_at)}</div>
+ <section class="score-evidence-section"><h4>作品说明</h4><div class="score-evidence-text">${upEsc(work.description||'未填写说明')}</div></section>
+ <section class="score-evidence-section"><h4>作品资料</h4>
+ ${aiScoreEvidenceLink(isReport?'影片连结／回报说明':'影片连结',record.link,'打开影片')}
+ ${aiScoreEvidenceLink('作品连结',record.work_url,'打开作品')}
+ <div class="score-login-box"><div class="score-login-row"><span class="score-evidence-label">帐号</span><span class="score-login-value">${upEsc(record.work_account||'未填写')}</span></div>
+ <div class="score-login-row"><span class="score-evidence-label">密码</span>${password?`<div class="score-password-area"><span class="score-login-value score-password-mask">••••••••</span><span class="score-login-value score-password-value" hidden>${upEsc(password)}</span><button type="button" class="filter-btn score-password-toggle" aria-expanded="false" onclick="aiScoreTogglePassword(this)">显示密码</button></div>`:'<span class="score-evidence-missing">未填写</span>'}</div></div>
+ </section>
+ <section class="score-evidence-section"><h4>${isReport?'提出人与贡献比例':'制作人及贡献比例'}</h4>
+ ${people.length?people.map(m=>`<div class="score-maker"><div class="score-maker-head"><strong>${upEsc(aiStaffName(Number(m.staff_id)))}</strong><b>${upEsc(m.contrib_pct)}%</b></div><div class="score-maker-note">${upEsc(m.note||'未填写分工说明')}</div></div>`).join(''):'<div class="score-evidence-missing">未记录制作人</div>'}
+ </section>`;
+}
+function aiScoreTogglePassword(button){
+ if(!upAdmin())return;
+ const area=button.closest('.score-password-area'),value=area.querySelector('.score-password-value'),mask=area.querySelector('.score-password-mask');
+ value.hidden=!value.hidden;mask.hidden=!value.hidden;button.textContent=value.hidden?'显示密码':'隐藏密码';button.setAttribute('aria-expanded',String(!value.hidden));
+}
+function aiScoreRenderSubmission(work){
+ const panel=document.getElementById('ais-submission');
+ if(!panel)return;
+ // Replace the entire previous work and its credentials on every open/advance.
+ panel.innerHTML=aiScoreSubmissionHtml(work,aiLinks,aiMakers,upAdmin());
+ panel.scrollTop=0;
+ const form=document.getElementById('ais-rating-panel');if(form){form.scrollTop=0;form.querySelectorAll('details[open]').forEach(d=>d.open=false);}
+ const body=document.getElementById('ais-score-layout');if(body)body.scrollTop=0;
+}
+
 function openAiScore(workId){
   if(!aiIsTeacher()){toast('只有老师端可以评分',true);return}
+  if(AI_REVIEW.saving||!aiReviewEnsureTeacher())return;
   aisWorkId=workId;
   const w=aiWorks.find(x=>x.id===workId);if(!w)return;
   const t=AI_TYPES[w.work_type]||{label:w.work_type,cap:20};
   const calc=aiCalcWork(workId);
   document.getElementById('ais-title').textContent='评分 · '+w.title;
+  aiScoreRenderSubmission(w);
+  aiScoreProgressUpdate(workId);
   document.getElementById('ais-score-label').textContent=`分数（0 ~ ${t.cap}）`;
   document.getElementById('ais-score').max=t.cap;
   document.getElementById('ais-info').innerHTML=
@@ -3405,7 +3762,7 @@ function openAiScore(workId){
   aisRenderExisting();
 
   const ss=aiScores.filter(x=>x.work_id===workId);
-  const saved=localStorage.getItem('aiTeacherName')||'';
+  const saved=AI_REVIEW.teacher;
   document.getElementById('ais-name').value=saved;
   const mine=ss.find(x=>x.teacher_name===saved);
   document.getElementById('ais-abstain').checked=!!(mine&&mine.abstain);
@@ -3418,6 +3775,7 @@ function openAiScore(workId){
     `<div style="padding:5px 0;font-size:13px"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1">${upEsc(aiStaffName(m.staff_id))}</span><span style="font-size:11px;color:var(--ink3)">学生填 ${m.contrib_pct}%</span><input type="number" class="ais-pct-in" data-staff="${m.staff_id}" data-base="${m.contrib_pct}" value="${base?(base[m.staff_id]!==undefined?base[m.staff_id]:m.contrib_pct):m.contrib_pct}" min="0" max="100" step="0.5" oninput="aisRenderPctTotal()" style="width:70px;border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:12px;text-align:right;font-family:var(--ff);outline:none"><span style="color:var(--ink3);font-size:12px">%</span></div>${m.note?`<div style="font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.6">${(m.note||'').replace(/</g,'&lt;')}</div>`:`<div style="font-size:11px;color:var(--ink3);margin-top:2px;opacity:.55">（这位没写分工说明）</div>`}</div>`).join('');
   aisRenderPctTotal();aisToggleAbstain();aisNameHint();
   document.getElementById('ai-score-modal').classList.add('open');
+  for(const id of ['ais-score-layout','ais-submission','ais-rating-panel'])document.getElementById(id).scrollTop=0;
 }
 /* 名字换了要提醒：这个名字已经有评分了，存下去会覆盖。
    ★刻意不自动带入——自动改栏位会在「打完名字直接按储存」时
@@ -3462,6 +3820,8 @@ async function deleteAiScore(scoreId){
   const row=aiScores.find(x=>x.id===scoreId);
   if(!row)return;
   const before=aiCalcWork(row.work_id).score;
+  const oldAudit=aiAuditScoreSnapshot(row,aiMakers.filter(m=>m.work_id===row.work_id));
+  const periodName=periods.find(p=>p.id===currentPeriodId)?.name||'',operator=AI_REVIEW.teacher||currentProfile?.name||'管理员';
   if(!confirm(`删除「${row.teacher_name}」的评分？
 
 `+
@@ -3470,12 +3830,9 @@ async function deleteAiScore(scoreId){
 
 `+
     `删掉後作品总分会重算（目前 ${before==null?'待评分':before}）。这个动作无法复原。`))return;
-  const {error}=await sb.from('ai_work_scores').delete().eq('id',scoreId);
+  const {error}=await sb.rpc('ai_score_delete_v5',{p_score_id:scoreId,p_reviewer:AI_REVIEW.teacher||''});
   if(error){toast('删除失败：'+error.message,true);return}
-  const wk2=aiWorks.find(x=>x.id===row.work_id);
-  logAudit(wk2?wk2.title:'#'+row.work_id,`AI评分·删除 ${row.teacher_name}`,
-    (row.abstain?'弃权':row.score+'分')+'｜'+(row.comment||''),
-    `已删除（作品总分 ${before==null?'—':before} → 重算）`);
+  // V5 score deletion is recorded atomically by the database.
   await loadAiData().catch(()=>{});
   aisRenderExisting();aisNameHint();renderAiWorks();
   const after=aiCalcWork(row.work_id).score;
@@ -3484,12 +3841,13 @@ async function deleteAiScore(scoreId){
 function aisNameHint(){
   const el=document.getElementById('ais-name-hint');
   const name=document.getElementById('ais-name').value.trim();
+  el.style.color='var(--ink3)';
   if(!name){el.innerHTML='';return}
   const mine=aiScores.find(x=>x.work_id===aisWorkId&&x.teacher_name===name);
   if(!mine){el.innerHTML='<span style="color:var(--ink3)">这是新的一笔评分</span>';return}
-  const v=mine.abstain?'弃权':mine.score+' 分';
-  el.innerHTML=`<span style="color:var(--amber)">「${name}」已经评过 ${v}——储存会覆盖掉它。</span>
-    <button onclick="aisLoadMine()" style="margin-left:6px;background:none;border:1px solid var(--border);border-radius:3px;padding:1px 8px;font-size:11px;color:var(--ink2);cursor:pointer;font-family:var(--ff)">载入原本的</button>`;
+   const v=mine.abstain?'弃权':mine.score+' 分';
+   el.textContent='已评 '+v+'，保存后将更新原有评分。';
+   el.style.color='var(--ink3)';
 }
 function aisLoadMine(){
   const name=document.getElementById('ais-name').value.trim();
@@ -3520,8 +3878,20 @@ function aisToggleAbstain(){
   if(ab)sc.value='';
   document.getElementById('ais-pct-wrap').style.display=ab?'none':'';
 }
+function aiAuditScoreSnapshot(row,makerRows){
+  if(!row)return '未评';
+  const lines=['分数：'+(row.abstain?'弃权':String(row.score)+' 分'),'评语：'+(row.comment||'未填写')];
+  if(row.abstain){lines.push('贡献比例：不适用（历史弃权记录）');return lines.join('\n');}
+  const overrides=row.contrib_override&&typeof row.contrib_override==='object'?row.contrib_override:{};
+  const people=new Map(makerRows.map(m=>[String(m.staff_id),Number(m.contrib_pct)]));
+  for(const [staff,pct] of Object.entries(overrides))if(!people.has(String(staff)))people.set(String(staff),Number(pct));
+  const percentages=[...people].sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true})).map(([staff,base])=>aiStaffName(Number(staff))+' '+String(Number(overrides[staff]??base))+'%');
+  lines.push('贡献比例：'+(percentages.length?percentages.join('、'):'未记录')+(Object.keys(overrides).length?'（老师调整）':'（采用学生比例）'));
+  return lines.join('\n');
+}
 async function saveAiScore(btn){
   const name=document.getElementById('ais-name').value.trim();
+  if(!aiReviewEnsureTeacher()||name!==AI_REVIEW.teacher){toast('评审老师不一致，请重新开启评分',true);return false;}
   const abstain=document.getElementById('ais-abstain').checked;
   const comment=document.getElementById('ais-comment').value.trim();
   const scoreRaw=document.getElementById('ais-score').value;
@@ -3538,21 +3908,22 @@ async function saveAiScore(btn){
       override={};ins.forEach(el=>override[el.dataset.staff]=parseFloat(el.value)||0);
     }
   }
+  const workId=aisWorkId,periodName=periods.find(p=>p.id===currentPeriodId)?.name||'';
+  const wk=aiWorks.find(x=>x.id===workId),prev=aiScores.find(x=>x.work_id===workId&&x.teacher_name===name);
+  const makerRows=aiMakers.filter(m=>m.work_id===workId);
+  const oldAudit=aiAuditScoreSnapshot(prev,makerRows);
+  const saved={abstain,score:abstain?null:parseFloat(scoreRaw),comment,contrib_override:override};
+  const newAudit=aiAuditScoreSnapshot(saved,makerRows);
   btn.disabled=true;
-  const {error}=await sb.from('ai_work_scores').upsert({
-    work_id:aisWorkId,teacher_name:name,abstain,
-    score:abstain?null:parseFloat(scoreRaw),
-    comment,contrib_override:override,updated_at:new Date().toISOString()
-  },{onConflict:'work_id,teacher_name'});
+  const {error}=await sb.rpc('ai_score_save_v5',{
+    p_work_id:workId,p_teacher_name:name,p_abstain:abstain,
+    p_score:abstain?null:parseFloat(scoreRaw),
+    p_comment:comment,p_contrib_override:override
+  });
   btn.disabled=false;
   if(error){toast('保存失败：'+error.message,true);return}
-  const wk=aiWorks.find(x=>x.id===aisWorkId);
-  const prev=aiScores.find(x=>x.work_id===aisWorkId&&x.teacher_name===name);
-  const desc=v=>v?(v.abstain?'弃权':v.score+'分')+'｜'+(v.comment||''):'未评';
-  logAudit(wk?wk.title:'#'+aisWorkId,`AI评分·${name}`,
-    desc(prev),(abstain?'弃权':parseFloat(scoreRaw)+'分')+'｜'+comment);
-  localStorage.setItem('aiTeacherName',name);
-  closeModal('ai-score-modal');toast('评分已保存');loadAiWorks();
+  // V5 score audit is persisted atomically by the database trigger.
+  closeModal('ai-score-modal');toast('评分已保存');await loadAiWorks();return true;
 }
 
 
@@ -3566,12 +3937,18 @@ function upAiUploadedAt(value){
   const parts=Object.fromEntries(new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]));
   return `<div class="up-upload-time" style="font-size:11px;color:var(--ink3);margin:4px 0 8px">上传时间：<time datetime="${date.toISOString()}">${parts.year}/${parts.month}/${parts.day} ${parts.hour}:${parts.minute}</time>（台北时间）</div>`;
 }
-function upWorkLink(record){
+function upWorkLink(record,label){
   const value=String(record?.link??'').trim();if(!value)return '';
   let url=null;
   try{const parsed=new URL(value);if(['http:','https:'].includes(parsed.protocol))url=parsed.href;}catch(e){}
   const content=url?`<a href="${upEsc(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);overflow-wrap:anywhere">${upEsc(value)}</a>`:`<span style="white-space:pre-wrap;overflow-wrap:anywhere">${upEsc(value)}</span>`;
-  return `<div class="up-work-link" style="font-size:12px;margin:10px 0;overflow-wrap:anywhere"><span style="color:var(--ink3)">${url?'作品连结':'连结／回报说明'}：</span>${content}</div>`;
+  return `<div class="up-work-link" style="font-size:12px;margin:10px 0;overflow-wrap:anywhere"><span style="color:var(--ink3)">${label?(url?label:label+'／回报说明'):(url?'作品连结':'连结／回报说明')}：</span>${content}</div>`;
+}
+function upExtraWorkLinks(record,teacher){
+  if(!record)return '';
+  const url=record.work_url?upWorkLink({link:record.work_url},'作品连结'):'';
+  if(!teacher)return url;
+  return url+((record.work_account||record.work_password)?`<div style="background:var(--surface2);padding:9px;border-radius:5px;font-size:12px;margin:8px 0;overflow-wrap:anywhere"><div>帐号：${upEsc(record.work_account||'未填写')}</div><div>密码：<span hidden class="work-credential">${upEsc(record.work_password||'未填写')}</span><button type="button" class="filter-btn" onclick="const p=this.previousElementSibling;p.hidden=!p.hidden;this.textContent=p.hidden?'显示密码':'隐藏密码'">显示密码</button></div></div>`:'');
 }
 const upNum=(v,fallback=0)=>v==null||v===''?fallback:Number(v);
 const upAdmin=()=>currentProfile?.role==='admin';
@@ -3804,25 +4181,24 @@ const upOldPerson=aiPersonScores;
 aiPersonScores=function(id){const makers=aiMakers;try{aiMakers=[...makers].sort((a,b)=>a.staff_id-b.staff_id);return upOldPerson(id)}finally{aiMakers=makers}};
 const upOldAiRender=renderAiWorks;
 renderAiWorks=function(){
-  const all=aiWorks;try{
-    if(aiFilter==='mine'&&UP.options.full_review){const selected=localStorage.getItem('aiTeacherName')||'';const t=UP.teachers.find(t=>t.name===selected);aiWorks=all.filter(w=>!t||!upReview(w.id).completed.includes(t));aiFilter='all';upOldAiRender();aiFilter='mine';}
-    else upOldAiRender();
-  }finally{aiWorks=all}
+  upOldAiRender();
   document.getElementById('up-ai-manage').hidden=!upAdmin();
   document.getElementById('up-ai-status').textContent=UP.options.full_review?`本期应评 ${UP.teachers.length} 位 · 全员提交后结算`:'本期沿用历史规则；设置应评老师后启用全员评审';
   if(UP.options.full_review&&upAdmin()){
     document.getElementById('ai-rules').innerHTML='<details class="preview-card"><summary>评分规则</summary><p class="up-help">全部应评老师提交后列为已评；0分纳入平均；严格超过半数给0则整件归零。尚未提交不视为0分。个人AI累计上限40。</p></details>';
-    document.querySelectorAll('#ai-list [onclick^="openAiScore("]').forEach(btn=>{const id=Number(btn.getAttribute('onclick').match(/\d+/)[0]);const r=upReview(id);const p=document.createElement('p');p.className='up-help';p.textContent=`已评 ${r.completed.length}／${UP.teachers.length} 位`+(r.missing.length?' · 尚缺：'+r.missing.map(t=>t.name).join('、'):'');(btn.closest('.ai-work-actions')||btn).before(p)});
+    document.querySelectorAll('#ai-list .ai-work-actions [onclick^="openAiScore("]').forEach(btn=>{const id=Number(btn.getAttribute('onclick').match(/\d+/)[0]);const r=upReview(id);const p=document.createElement('p');p.className='up-help';p.textContent=`已评 ${r.completed.length}／${UP.teachers.length} 位`+(r.missing.length?' · 尚缺：'+r.missing.map(t=>t.name).join('、'):'');(btn.closest('.ai-work-actions')||btn).before(p)});
   }
 };
 const upOldOpenAi=openAiScore;
 openAiScore=function(id){
+  if(AI_REVIEW.saving||!aiReviewEnsureTeacher())return;
   if(UP.options.full_review&&!UP.teachers.length){toast('请先设置应评老师',true);return}
   const old=document.getElementById('ais-name');
-  if(UP.options.full_review&&old.tagName!=='SELECT'){const select=document.createElement('select');select.id='ais-name';select.onchange=()=>{localStorage.setItem('aiTeacherName',select.value);aisLoadMine();};old.replaceWith(select)}
-  else if(!UP.options.full_review&&old.tagName!=='INPUT'){const input=document.createElement('input');input.id='ais-name';input.oninput=aisNameHint;old.replaceWith(input)}
+  if(UP.options.full_review&&old.tagName!=='SELECT'){const select=document.createElement('select');select.id='ais-name';select.disabled=true;old.replaceWith(select)}
+  else if(!UP.options.full_review&&old.tagName!=='INPUT'){const input=document.createElement('input');input.id='ais-name';input.readOnly=true;old.replaceWith(input)}
   if(UP.options.full_review)document.getElementById('ais-name').innerHTML='<option value="">请选择你的名字</option>'+UP.teachers.map(t=>`<option value="${upEsc(t.name)}">${upEsc(t.name)}</option>`).join('');
   upOldOpenAi(id);
+  const locked=document.getElementById('ais-name');if(locked.tagName==='SELECT')locked.disabled=true;else locked.readOnly=true;
   document.getElementById('ais-abstain').closest('.form-row').style.display=UP.options.full_review?'none':'';
   if(UP.options.full_review){document.getElementById('ais-abstain').checked=false;aisToggleAbstain();document.getElementById('ais-comment').placeholder='请说明给分理由（0分也要填写）'}
 };
@@ -3834,7 +4210,7 @@ saveAiScore=async function(btn){
   if(UP.options.full_review){if(!UP.teachers.some(t=>t.name===name)){toast('请选择应评老师',true);return}document.getElementById('ais-abstain').checked=false;}
   if(!document.getElementById('ais-abstain').checked&&(score.value===''||!score.checkValidity()||!Number.isFinite(Number(score.value))||Number(score.value)<0||Number(score.value)>(AI_TYPES[work?.work_type]?.cap??0))){toast('分数须介于0与类型上限之间',true);return}
   const inputs=[...document.querySelectorAll('.ais-pct-in')];if(inputs.some(i=>i.value===''||!i.checkValidity())){toast('贡献比例须为0至100',true);return}
-  await upOldSaveAi(btn);await loadStaffScores();
+  const saved=await upOldSaveAi(btn);if(saved===true){await loadStaffScores();return true;}return false;
 };
 /* Whole-year grading: largest remainders, then stable original cumulative boundaries.
    Identical scores share the grade at the first position of the tied block. */
@@ -3904,7 +4280,7 @@ renderGradeView=function(){if(UP.options.simplified){document.getElementById('gr
   document.querySelectorAll('.topnav-tab').forEach(b=>{const id=(b.getAttribute('onclick')||'').match(/switchPage\('([^']+)'/)?.[1];b.dataset.upPage=id;if(labels[id])b.textContent=labels[id];else b.classList.add('up-legacy-nav')});
   const menu=document.createElement('button');menu.id='up-manage-tab';menu.className='topnav-tab admin-only hidden';menu.textContent='管理设置';menu.onclick=()=>switchPage('up-manage');document.querySelector('.topnav-tabs').append(menu);
   const account=document.createElement('button');account.className='btn-sm';account.textContent='我的帐号';account.onclick=()=>switchPage('account',account);document.querySelector('.nav-right').append(account);
-  const version=document.createElement('span');version.id='up-build-version';version.textContent='v1001-41';version.title='页面版本 2026.10.01-41';version.style.cssText='font-size:10px;opacity:.65;white-space:nowrap';document.querySelector('.nav-right').append(version);
+  const version=document.createElement('span');version.id='up-build-version';version.textContent='本机 V5';version.title='页面版本 2026.10.01-41';version.style.cssText='font-size:10px;opacity:.65;white-space:nowrap';document.querySelector('.nav-right').append(version);
   const nav=document.querySelector('.topnav-tabs');const edit=document.querySelector('[data-up-page="edit"]');nav.insertBefore(edit,document.querySelector('[data-up-page="ai"]'));
   const wrap=document.getElementById('app-wrap');const back=document.createElement('div');back.id='up-back';back.hidden=true;back.innerHTML='<button class="btn-cancel" onclick="switchPage(\'up-manage\')">← 管理设置</button>';document.querySelector('.period-bar').after(back);
   for(const id of ['manage','teachers','annual-config']){const page=document.createElement('div');page.id='page-up-'+id;page.className='page';page.innerHTML=`<div id="up-${id==='annual-config'?'annual':id}-content"></div>`;wrap.append(page)}
@@ -3916,7 +4292,6 @@ renderGradeView=function(){if(UP.options.simplified){document.getElementById('gr
   const detail=document.createElement('label');detail.className='up-person-help';detail.innerHTML='<input type="checkbox" checked onchange="upToggleDetail(this)"> 显示累计记录与 AI 分数（老师加减、评语及奖励始终显示；点月份填写加扣分及金损）';document.querySelector('#page-edit .tbl-wrap').before(detail);
   const yearBtn=document.createElement('button');yearBtn.className='filter-btn admin-only hidden';yearBtn.textContent='全年比例总览';yearBtn.onclick=()=>upOpenAnnual(false);document.querySelector('#page-grade-view .sec-hd').append(yearBtn);
   const teacher=document.createElement('div');teacher.id='up-ai-manage';teacher.hidden=true;teacher.className='up-actions';teacher.innerHTML='<button class="filter-btn" onclick="upOpenTeachers()">应评老师设置</button><span id="up-ai-status" class="up-help"></span>';document.getElementById('ai-filters').before(teacher);
-  const mine=document.createElement('button');mine.className='filter-btn admin-only hidden';mine.textContent='我的待评';mine.onclick=()=>{if(!UP.options.full_review){toast('请先设置应评老师',true);return}if(!localStorage.getItem('aiTeacherName')){toast('请先打开一件作品并选择老师姓名',true);return}setAiFilter('mine',mine)};document.getElementById('ai-filters').append(mine);
   for(const id of ['ais-existing','ais-pct-wrap']){const el=document.getElementById(id),details=document.createElement('details');details.style.margin='12px 0';const summary=document.createElement('summary');summary.textContent=id==='ais-existing'?'其他老师评分明细':'贡献比例（需要调整再展开）';el.before(details);details.append(summary,el)}
   const custom=document.getElementById('mm-custom-item').parentElement.parentElement;const fold=document.createElement('details');const summary=document.createElement('summary');summary.textContent='＋ 自定义项目';custom.before(fold);fold.append(summary,custom);
   upSyncRoleControls();
@@ -4129,7 +4504,7 @@ saveAiWork=async function(btn){
   finally{btn.disabled=false}
 };
 const upAccessAiFilter=setAiFilter;
-setAiFilter=function(value,el){if(value==='mine'&&!upRequireAdmin())return;return upAccessAiFilter(value,el);};
+setAiFilter=function(value,el){if(['mine','mine_done','skipped'].includes(value)&&!upRequireAdmin())return;return upAccessAiFilter(value,el);};
 // Do not request teacher reviews at all in the student session; discard stale responses.
 let upAiLoadSeq=0;
 loadAiData=async function(){
@@ -4140,19 +4515,24 @@ loadAiData=async function(){
   if(!same())return;
   if(error){aiWorks=[];aiMakers=[];aiLinks=[];aiScores=[];aiDataPeriod=null;return error;}
   const ids=(works||[]).map(w=>w.id);
-  let mk={data:[]},lk={data:[]},sc={data:[]};
-  if(ids.length)[mk,lk,sc]=await Promise.all([
+  let mk={data:[]},lk={data:[]},sc={data:[]},access={data:[]};
+  if(ids.length)[mk,lk,sc,access]=await Promise.all([
     sb.from('ai_work_makers').select('*').in('work_id',ids),
     sb.from('ai_work_links').select('*').in('work_id',ids),
-    teacher?sb.from('ai_work_scores').select('*').in('work_id',ids):Promise.resolve({data:[]})
+    teacher?sb.from('ai_work_scores').select('*').in('work_id',ids):Promise.resolve({data:[]}),
+    sb.rpc('ai_work_access_v5_read',{p_work_ids:ids})
   ]);
   if(!same())return;
-  if(mk.error||lk.error||sc.error){aiWorks=[];aiMakers=[];aiLinks=[];aiScores=[];aiDataPeriod=null;return mk.error||lk.error||sc.error;}
-  aiWorks=works||[];aiMakers=mk.data||[];aiLinks=lk.data||[];aiScores=teacher?(sc.data||[]):[];aiDataPeriod=pid;
+  if(mk.error||lk.error||sc.error||access.error){aiWorks=[];aiMakers=[];aiLinks=[];aiScores=[];aiDataPeriod=null;return mk.error||lk.error||sc.error||access.error;}
+  const accessMap=new Map((access.data||[]).map(x=>[String(x.work_id),x]));
+  const linksMap=new Map((lk.data||[]).map(x=>[String(x.work_id),{work_id:x.work_id,link:x.link}]));
+  aiWorks=works||[];aiMakers=mk.data||[];
+  aiLinks=ids.map(id=>{const base=linksMap.get(String(id))||{work_id:id},extra=accessMap.get(String(id))||{};return {...base,work_url:extra.work_url||'',...(teacher?{work_account:extra.work_account||'',work_password:extra.work_password||''}:{})};});
+  aiScores=teacher?(sc.data||[]):[];aiDataPeriod=pid;
 };
 const upAccessAiRender=renderAiWorks;
 renderAiWorks=function(){
-  if(!upAdmin()){aiScores=[];aiOpenScores.clear();if(aiFilter==='mine')aiFilter='all';}
+  if(!upAdmin()){aiScores=[];aiOpenScores.clear();AI_REVIEW.teacher='';if(['mine','mine_done','skipped'].includes(aiFilter))aiFilter='all';}
   return upAccessAiRender();
 };
 const upAccessQueryRows=upQueryRows;
@@ -4225,7 +4605,7 @@ upSyncRoleControls=function(){
   if(!upAdmin()){
     aiScores=[];aiOpenScores.clear();
     // Clear generated review content, never the structural wrapper containing required IDs.
-    for(const id of ['ais-existing','ais-pct','ais-pct-total','ai-rules']){const el=document.getElementById(id);if(el)el.innerHTML='';}
+    for(const id of ['ais-existing','ais-pct','ais-pct-total','ais-submission','ais-person-progress','ai-global-overview','ai-global-list','ai-rules']){const el=document.getElementById(id);if(el)el.innerHTML='';}
     for(const id of ['ais-name','ais-score','ais-comment']){const el=document.getElementById(id);if(el)el.value='';}
     hideAiPop();
     if(lostTeacher){
@@ -5469,8 +5849,8 @@ upRenderManage=function(...args){
 
 const AUDIT_VIEW={rows:[],seq:0,loading:false,fallback:false};
 const auditFilters=document.createElement('div');auditFilters.className='up-fields';
-auditFilters.innerHTML='<label>人员模糊搜索<input id="audit-person-search" placeholder="代号／昵称／原人员名称" oninput="renderAuditSearch()"></label><label>内容模糊搜索<input id="audit-content-search" placeholder="项目／改前／改后／操作人" oninput="renderAuditSearch()"></label><button class="btn-cancel" onclick="exportAuditSearch()">导出筛选记录</button>';
-document.getElementById('logs-list').before(auditFilters);document.querySelector('#page-logs .page-hd p').textContent='人员、计分、规则与权限的变更记录';
+auditFilters.innerHTML='<label>人员模糊搜索<input id="audit-person-search" placeholder="代号／昵称／原人员名称／作品名称" oninput="renderAuditSearch()"></label><label>内容模糊搜索<input id="audit-content-search" placeholder="项目／改前／改后／操作人" oninput="renderAuditSearch()"></label><button class="btn-cancel" onclick="exportAuditSearch()">导出筛选记录</button>';
+document.getElementById('logs-list').before(auditFilters);document.querySelector('#page-logs .page-hd p').textContent='人员、计分、AI评分、规则与权限的变更记录';
 function auditSearchRows(){
  const person=(document.getElementById('audit-person-search').value||'').trim().toLowerCase(),query=(document.getElementById('audit-content-search').value||'').trim().toLowerCase();
  return AUDIT_VIEW.rows.filter(r=>(!person||((r.staff_name||'')+' '+getLogDisplayName(r.staff_name)).toLowerCase().includes(person))&&(!query||[r.field_name,r.old_val,r.new_val,r.operator].join(' ').toLowerCase().includes(query)));
@@ -5497,9 +5877,9 @@ function exportAuditSearch(){
  const wb=XLSX.utils.book_new(),sheet=XLSX.utils.json_to_sheet(data);sheet['!cols']=[{wch:24},{wch:18},{wch:24},{wch:24},{wch:26},{wch:60},{wch:60},{wch:24}];XLSX.utils.book_append_sheet(wb,sheet,'操作记录');XLSX.writeFile(wb,`操作记录_${new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})}${AUDIT_VIEW.fallback?'_仅本次会话':''}.xlsx`);
 }
 const auditBackendReady=sb.rpc('assessment_audit_enabled').then(({data,error})=>!error&&data===true).catch(()=>false);
-logAudit=async function(staffName,fieldName,oldVal,newVal){
+logAudit=async function(staffName,fieldName,oldVal,newVal,meta={}){
  if(!upAdmin())return;
- const periodName=periods.find(p=>p.id===currentPeriodId)?.name||'',operator=currentProfile?.name||'管理员';
+ const periodName=meta.periodName??(periods.find(p=>p.id===currentPeriodId)?.name||''),operator=meta.operator||currentProfile?.name||'管理员';
  const entry={ts:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),operator,staffName,fieldName,oldVal:String(oldVal),newVal:String(newVal),periodName};auditSession.unshift(entry);
  if(await auditBackendReady)return; // Database triggers own persistence after migration 34.
  try{const {error}=await sb.from('audit_logs').insert({operator,staff_name:staffName,field_name:fieldName,old_val:String(oldVal),new_val:String(newVal),period_name:periodName});if(error)throw error;}
@@ -5546,6 +5926,36 @@ const deletionAuditSearch=auditSearchRows;
 auditSearchRows=function(){return deletionAuditSearch().map(readableAuditRow);};
 
 </script>
-<style>body{padding-bottom:48px}#site-version-footer{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#f6f5f0;border-top:1px solid #ddd;padding:10px 16px;text-align:center;font:12px system-ui,sans-serif;color:#555;line-height:1.5}</style><footer id="site-version-footer" aria-label="网站版本">网站版本 <strong>v1004-20</strong> · 更新日期：2026-10-04</footer>
-</body>
+<style>body{padding-bottom:48px}#site-version-footer{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#f6f5f0;border-top:1px solid #ddd;padding:10px 16px;text-align:center;font:12px system-ui,sans-serif;color:#555;line-height:1.5}</style><footer id="site-version-footer" aria-label="网站版本">网站版本 <strong>v20261227-V5</strong> · 更新日期：2026-12-27</footer>
+<style>.monthly-wide{width:min(1050px,94vw)!important;max-width:1050px!important}.monthly-person{padding:14px;border:1px solid var(--border);border-radius:6px;margin-bottom:12px;background:var(--surface)}.monthly-person-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:9px}.monthly-person-head span,.monthly-person small{color:var(--ink3);font-size:12px}.monthly-person-head strong{font-size:22px;color:var(--amber)}.monthly-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}.monthly-stats div{background:var(--surface2);padding:8px;border-radius:4px;display:flex;flex-direction:column;gap:4px}.monthly-stats b{font-size:16px}.monthly-comment{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}.monthly-person summary{cursor:pointer;color:var(--blue);font-size:12px}.monthly-option{display:block;padding:8px 0;font-size:13px}.monthly-option input{width:auto!important}</style>
+<div class="modal-bg" id="monthly-full-modal"><div class="modal monthly-wide"><div class="modal-head"><h3>完整资料检视</h3><button onclick="closeModal('monthly-full-modal')">×</button></div><div class="modal-body"><p id="monthly-full-count" style="color:var(--ink3);margin-bottom:10px"></p><div id="monthly-full-list"></div></div><div class="modal-foot"><button class="btn-cancel" onclick="closeModal('monthly-full-modal')">关闭</button></div></div></div>
+<div class="modal-bg" id="monthly-export-modal"><div class="modal"><div class="modal-head"><h3>导出月度考核 Excel</h3><button onclick="closeModal('monthly-export-modal')">×</button></div><div class="modal-body"><p id="monthly-export-period" style="margin-bottom:12px"></p><label class="monthly-option"><input type="radio" name="monthly-scope" value="filtered" checked> <span id="monthly-export-filtered"></span></label><label class="monthly-option"><input type="radio" name="monthly-scope" value="all"> <span id="monthly-export-all"></span></label><hr style="border:0;border-top:1px solid var(--border);margin:12px 0"><b>包含资料</b><label class="monthly-option"><input class="monthly-sheet" type="checkbox" value="0" checked> 考核总览</label><label class="monthly-option"><input class="monthly-sheet" type="checkbox" value="1" checked> 月度加扣分明细</label><label class="monthly-option"><input class="monthly-sheet" type="checkbox" value="2" checked> 综合评语汇总</label><p style="font-size:12px;color:var(--ink3)">仅汇出最终 AI 分数，不包含作品明细、作品连结或登入资料。</p></div><div class="modal-foot"><button class="btn-cancel" onclick="closeModal('monthly-export-modal')">取消</button><button class="btn-modal-save" onclick="monthlyExport()">确认导出</button></div></div></div>
+<script>
+/* Three-sheet local XLSX writer: ZIP stored entries, inline strings (never formulas). */
+const assessmentXml=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function assessmentCol(n){let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s}
+function assessmentZip(entries){
+ const enc=new TextEncoder(),chunks=[],central=[];let pos=0,cs=0;
+ const crc=bytes=>{let c=0xffffffff;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0};
+ const header=(n,pairs)=>{const a=new Uint8Array(n),d=new DataView(a.buffer);for(const [o,s,v] of pairs)d[s===2?'setUint16':'setUint32'](o,v,true);return a};
+ for(const [name,value] of Object.entries(entries)){const nb=enc.encode(name),b=enc.encode(value),c=crc(b);const h=header(30,[[0,4,0x04034b50],[4,2,20],[14,4,c],[18,4,b.length],[22,4,b.length],[26,2,nb.length]]);chunks.push(h,nb,b);const ch=header(46,[[0,4,0x02014b50],[4,2,20],[6,2,20],[16,4,c],[20,4,b.length],[24,4,b.length],[28,2,nb.length],[42,4,pos]]);central.push(ch,nb);cs+=ch.length+nb.length;pos+=h.length+nb.length+b.length;}
+ const n=Object.keys(entries).length;return new Blob([...chunks,...central,header(22,[[0,4,0x06054b50],[8,2,n],[10,2,n],[12,4,cs],[16,4,pos]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function assessmentWorkbook(sheets){
+ const x='http://schemas.openxmlformats.org/spreadsheetml/2006/main',r='http://schemas.openxmlformats.org/officeDocument/2006/relationships',p='http://schemas.openxmlformats.org/package/2006/relationships',ct='http://schemas.openxmlformats.org/package/2006/content-types';
+ const entries={'[Content_Types].xml':`<Types xmlns="${ct}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,'_rels/.rels':`<Relationships xmlns="${p}"><Relationship Id="rId1" Type="${r}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,'xl/workbook.xml':`<workbook xmlns="${x}" xmlns:r="${r}"><sheets>${sheets.map((s,i)=>`<sheet name="${assessmentXml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,'xl/_rels/workbook.xml.rels':`<Relationships xmlns="${p}">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${r}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${r}/styles" Target="styles.xml"/></Relationships>`,'xl/styles.xml':`<styleSheet xmlns="${x}"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FF187A45"/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FFBD392E"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF19182B"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`};
+ sheets.forEach((s,i)=>{const a=[s.headers,...s.rows],widths=s.headers.map(h=>/评语|备注|说明/.test(h)?55:/姓名|绰号|班组|项目/.test(h)?19:14),last=assessmentCol(s.headers.length-1)+a.length;const rows=a.map((row,j)=>{let height=j===0?30:Math.min(400,Math.max(20,...row.map((v,k)=>String(v??'').split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil([...l].reduce((m,c)=>m+(c.charCodeAt(0)>255?2:1),0)/(widths[k]-2))),0)*16+4)));return `<row r="${j+1}" ht="${height}" customHeight="1">${row.map((v,k)=>{const ref=assessmentCol(k)+(j+1),numeric=typeof v==='number'&&Number.isFinite(v),signed=/加减|扣分|月度分数|^\d+月$/.test(s.headers[k]),style=j===0?1:numeric&&signed&&v!==0?v>0?2:3:0;return numeric?`<c r="${ref}" s="${style}"><v>${v}</v></c>`:`<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${assessmentXml(v)}</t></is></c>`}).join('')}</row>`}).join('');entries['xl/worksheets/sheet'+(i+1)+'.xml']=`<worksheet xmlns="${x}"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>${widths.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`});
+ return assessmentZip(entries);
+}
+function assessmentDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+function monthlyRows(all=false){if(!upAdmin())return [];const scope=currentProfile?.edit_scope||'none';let list=staffScores.filter(d=>scope==='all'||scope==='none'||d.shift===scope||d.unit===scope);if(!all)list=list.filter(d=>(editFShift==='全部'||d.shift===editFShift)&&(editFUnit==='全部'||d.unit===editFUnit));return [...list].sort((a,b)=>editSortKey==='name'?a.name.localeCompare(b.name,'zh'):(b[editSortKey]||0)-(a[editSortKey]||0))}
+function monthlyData(all=false){const list=monthlyRows(all),mc=getMonthConfig(),ranks={},groups={};staffScores.forEach(d=>(groups[d.shift+'|'+d.unit]??=[]).push(d));Object.values(groups).forEach(g=>Object.assign(ranks,calcGroupRank(g,'score2')));const base=['固定代号','姓名','绰号','班别','班组'],ident=d=>[personCode(d),d.name,d.nickname||'',d.shift,unitLabel(d.unit)],n=v=>Number(v)||0,add=d=>n(d.mgr_bonus)+n(d.analysis_total),perfect=n(baseConfig.perfect_bonus)>0;
+ const overview={name:'考核总览',headers:[...base,'公开分数',...mc.labels,'小失误累计','分析累计','其他记录累计',...(perfect?['无失误奖励']:[]),'出勤奖励','迟到次数','早退次数','忘记打卡次数','出勤扣分','完整综合评语','老师加减分','分析加减分','老师加减合计','老师加减说明','AI最终分数','最终分数','最终组内排名','金损合计（¥）'],rows:list.map(d=>{const z=zeroMarkTotals(d),a=attendanceSummary(d.month_detail,mc.keys);return [...ident(d),n(d.score),...mc.keys.map(k=>n(d[k])),z.f,z.a,z.o,...(perfect?[n(d.perfect)]:[]),n(d.attendance),a.late,a.early,a.forgot,a.points,d.comment||'',n(d.mgr_bonus),n(d.analysis_total),add(d),d.mgr_note||'',n(d.ai_score),n(d.score2),ranks[d.id]??'—',n(d.jinsun)]})};
+ const details={name:'月度加扣分明细',headers:[...base,'月份','项目','次数','加扣分','备注','金损金额（¥）','登记时间'],rows:list.flatMap(d=>{const rows=mc.keys.flatMap((k,i)=>{const e=d.month_detail?.[k]||[];return e.length?e.map(v=>[...ident(d),mc.labels[i],v.item,1,n(v.pts),v.note||'',n(v.loss_amount),v.registered_at?monthEntryTimeLabel(v.registered_at):'']):(n(d[k])!==0?[[...ident(d),mc.labels[i],'原有月度分数（无明细）','',n(d[k]),'',0,'']]:[])});const legacy=mmLegacyLoss(d)/100;if(legacy>0)rows.push([...ident(d),'未分月','原有金损','',0,'原有未分月金额',legacy,'']);return rows})};
+ const comments={name:'综合评语汇总',headers:[...base,'完整综合评语','老师加减合计','老师加减说明','AI最终分数','最终分数'],rows:list.map(d=>[...ident(d),d.comment||'',add(d),d.mgr_note||'',n(d.ai_score),n(d.score2)])};return {list,mc,ranks,sheets:[overview,details,comments]}}
+function monthlyOpenFull(){if(!upRequireAdmin())return;const {list,mc,ranks}=monthlyData();document.getElementById('monthly-full-count').textContent='当前筛选 '+list.length+' 人 · '+(periods.find(p=>p.id===currentPeriodId)?.name||'');document.getElementById('monthly-full-list').innerHTML=list.map(d=>{const a=attendanceSummary(d.month_detail,mc.keys),z=zeroMarkTotals(d);return `<article class="monthly-person"><div class="monthly-person-head"><div><b>${upEsc(personCode(d))} · ${upEsc(d.nickname||d.name)}</b><span>　${upEsc(unitLabel(d.unit))} · ${upEsc(d.shift)}班</span></div><div>最终分数 <strong>${d.score2??0}</strong>　组内排名 ${upEsc(ranks[d.id]??'—')}</div></div><div class="monthly-stats">${[['公开分数',d.score],['老师加减合计',(Number(d.mgr_bonus)||0)+(Number(d.analysis_total)||0)],['AI最终分数',d.ai_score],['金损（¥）',Number(d.jinsun||0).toFixed(2)],['出勤奖励',d.attendance],['累计记录',`失${z.f} / 析${z.a} / 记${z.o}`],...mc.keys.map((k,i)=>[mc.labels[i],d[k]])].map(([k,v])=>`<div><small>${k}</small><b>${upEsc(v??0)}</b></div>`).join('')}</div><div class="monthly-comment"><small>综合评语</small><div>${upEsc(d.comment||'尚未填写')}</div></div>${d.mgr_note?`<div class="monthly-comment"><small>老师加减说明</small><div>${upEsc(d.mgr_note)}</div></div>`:''}<div class="monthly-comment"><small>出勤：迟到 ${a.late} 次 · 早退 ${a.early} 次 · 忘记打卡 ${a.forgot} 次 · 扣分 ${a.points}</small></div><details><summary>查看月度加扣分记录</summary>${mc.keys.map((k,i)=>`<div class="monthly-comment"><b>${mc.labels[i]}　${d[k]||0} 分</b>${(d.month_detail?.[k]||[]).map(e=>`<div>${upEsc(e.item)} · ${upEsc(e.pts)}分 · 金损 ¥${Number(e.loss_amount||0).toFixed(2)}<br>${upEsc(e.note||'')}</div>`).join('')||'<div>无明细</div>'}</div>`).join('')}</details></article>`}).join('')||'<p>当前筛选没有人员。</p>';document.getElementById('monthly-full-modal').classList.add('open')}
+function monthlyOpenExport(){if(!upRequireAdmin())return;document.getElementById('monthly-export-period').textContent=periods.find(p=>p.id===currentPeriodId)?.name||'';document.getElementById('monthly-export-filtered').textContent='当前筛选人员（'+monthlyRows().length+' 人）';document.getElementById('monthly-export-all').textContent='全部有权限人员（'+monthlyRows(true).length+' 人）';document.getElementById('monthly-export-modal').classList.add('open')}
+function monthlyExport(){if(!upRequireAdmin())return;const all=document.querySelector('input[name="monthly-scope"]:checked')?.value==='all',data=monthlyData(all);if(!data.list.length){toast('没有可导出的人员',true);return}const checked=[...document.querySelectorAll('.monthly-sheet:checked')].map(x=>Number(x.value));if(!checked.length){toast('至少选择一个分頁',true);return}const sheets=data.sheets.filter((s,i)=>checked.includes(i));assessmentDownload(assessmentWorkbook(sheets),(periods.find(p=>p.id===currentPeriodId)?.name||'考核')+'_月度考核_'+(all?'全部':'筛选')+'.xlsx');closeModal('monthly-export-modal');toast('Excel 已导出')}
+
+</script></body>
 </html>
