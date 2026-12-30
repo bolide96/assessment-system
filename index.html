@@ -6,6 +6,7 @@
 <title>期末成绩</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
 
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -1308,7 +1309,7 @@ async function loadStaffScores(){
     id:r.id,staff_id:r.staff_id,
     name:r.staff?.name||'',unit:r.period_unit||'',unit_confirmed:r.period_unit_confirmed===true,code:r.staff?.code||'',nickname:r.staff?.nickname||'',
     shift:r.shift,base:r.base_score,
-    perfect:r.perfect,attendance:r.attendance,
+    perfect:r.perfect,attendance:r.attendance,attendanceOptOut:r.attendance_v6_opt_out===true,
     jinsun:r.jinsun,score:r.score,score2:r.score2,
     rank:r.rank,rank2:r.rank2,mgr_bonus:r.mgr_bonus,mgr_note:r.mgr_note||'',
     comment:r.comment||'',
@@ -1442,7 +1443,7 @@ function renderEditPage(){
   document.getElementById('edit-thead').innerHTML=`<tr>
     <th style="min-width:150px">人员</th><th style="width:60px">班别</th><th style="width:60px">公开分数</th>
     ${mc.labels.map(m=>`<th style="width:52px">${m}</th>`).join('')}
-    <th style="width:62px" title="整期0分记录累计次数：失=小失误 析=分析">累计</th>
+    <th class="att-period-total-col" title="本期出勤事件及原有0分记录累计；鼠标移过查看明细">累计</th>
     ${(Number(baseConfig.perfect_bonus)||0)>0?'<th style="width:52px">无失误</th>':''}<th style="width:52px">出勤</th><th style="width:80px">综合评语</th><th style="width:80px">老师加减</th>
     <th style="width:66px" title="AI 作品累计（0~40），已计入总分。由系统从 AI 作品评分自动算出，不需手动填">AI分数</th>
     <th style="width:75px">最终分数</th><th style="width:65px">最终排名</th><th style="min-width:95px" title="本期金损，包含原有未分月金额">金损合计（¥）</th>
@@ -1473,21 +1474,21 @@ function renderEditPage(){
       const v=d[k]||0;
       const color=v>0?'var(--green)':v<0?'var(--red)':'var(--ink3)';
       const txt=v>0?`+${v}`:v<0?`${v}`:'—';
-      const marks=zeroMarksHtml((d.month_detail||{})[k]);
-      return`<td class="c" style="cursor:pointer;font-weight:500;font-size:12px;vertical-align:top;padding-top:7px" onclick="openMonthModal(${d.id},'${k}','${mc.labels[i]}')"><div style="color:${color};line-height:1.4">${txt}</div>${marks}</td>`;
+      const marks=attendanceMonthMarks(d,k);
+      return`<td class="c" style="cursor:pointer;font-weight:500;font-size:12px;vertical-align:top;padding-top:7px" tabindex="0" onmouseenter="attendanceHoverShow(this,${d.id},'${k}')" onmouseleave="attendanceHoverHide()" onfocus="attendanceHoverShow(this,${d.id},'${k}')" onblur="attendanceHoverHide()" onclick="attendanceHoverHide();openMonthModal(${d.id},'${k}','${mc.labels[i]}')" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click()}"><div style="color:${color};line-height:1.4">${txt}</div>${marks}</td>`;
     }).join('');
     const cls=scoreClass(d.score||0);
     const pf=d.perfect>0?`<span style="color:var(--green);font-size:15px">✓</span>`:`<span style="color:var(--border);font-size:15px">○</span>`;
-    const at=d.attendance>0?`<span style="color:var(--green);font-size:15px">✓</span>`:`<span style="color:var(--border);font-size:15px">○</span>`;
+    const at=attendanceV6Active()&&attendanceV6LateCount(d.month_detail)>0?`<span style="color:var(--red);font-size:12px;font-weight:600">不可勾选</span>` :d.attendance>0?`<span style="color:var(--green);font-size:15px">✓</span>`:`<span style="color:var(--border);font-size:15px">○</span>`;
     const shortName=personCode(d);
     return`<tr>
       <td style="font-weight:500"><div style="display:flex;flex-direction:column;gap:1px"><span>${upEsc(shortName)}<span class="unit-tag tag-${d.unit}">${unitLabel(d.unit)}</span></span>${d.nickname?`<span style="font-size:10px;color:var(--ink3);font-weight:400">${upEsc(d.nickname)}</span>`:''}</div></td>
       <td><span class="shift-dot dot-${d.shift}"></span>${d.shift}</td>
       <td><span class="score-num ${cls}">${d.score||0}</span></td>
       ${monthCells}
-      <td class="c" style="font-size:11px;min-width:66px;white-space:nowrap">${zeroMarkSummary(d)}</td>
+      <td class="c att-period-total-col" tabindex="0" onmouseenter="attendanceHoverShow(this,${d.id},'all')" onmouseleave="attendanceHoverHide()" onfocus="attendanceHoverShow(this,${d.id},'all')" onblur="attendanceHoverHide()">${attendancePeriodMarks(d)}</td>
       ${showPerfect?`<td class="c" style="cursor:pointer" title="点击切换无失误奖励" onclick="togglePerfect(${d.id},${d.perfect||0});setTimeout(renderEditPage,300)">${pf}</td>`:''}
-      <td class="c" style="cursor:pointer" title="点击切换出勤奖励" onclick="toggleAttend(${d.id},${d.attendance||0});setTimeout(renderEditPage,300)">${at}</td>
+      <td class="c" style="cursor:pointer" title="${upEsc(attendanceV6CellTitle(d))}" onclick="toggleAttend(${d.id},${d.attendance||0})">${at}</td>
       <td class="c" style="cursor:pointer;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:${d.comment?'var(--ink2)':'var(--ink3)'}" onclick="openCommentModal(${d.id})" title="${upEsc(d.comment||'点击填写评语')}">${d.comment?'✎ '+upEsc(d.comment.slice(0,6))+(d.comment.length>6?'…':''):'✎ 填写'}</td>
       <td class="c" style="cursor:pointer;font-size:12px;font-weight:500;color:${(d.mgr_bonus||0)>0?'var(--green)':(d.mgr_bonus||0)<0?'var(--red)':'var(--ink3)'}" onclick="openMgrModal(${d.id})" title="${d.mgr_note||'点击编辑老师加减分'}">${ (()=>{ const total=(d.mgr_bonus||0)+(d.analysis_total||0); return total>0?'+'+total:total<0?total:'✎ —'; })() }</td>
       ${(()=>{const t=Number(d.ai_score)||0;
@@ -1952,20 +1953,24 @@ async function saveMonthScore(){
     if(oldSum!==newSum)monthUpdates[month]=Number(d[month]||0)+newSum-oldSum;
   }
   val=monthUpdates[key];
-  const {score,score2}=calcScore({...d,...monthUpdates});
+  const prevAttendance=Number(d.attendance)||0;
+  let nextAttendance=attendanceV6Active()?attendanceV6Target(d,detail):prevAttendance;
+  let {score,score2}=calcScore({...d,...monthUpdates,attendance:nextAttendance});
   mmSaving=true;
-  let error;
-  try{({error}=await sb.from('staff_scores').update({...monthUpdates,month_detail:detail,jinsun,score,score2}).eq('id',id));}
+  let error,savedRow;
+  try{({data:savedRow,error}=await sb.from('staff_scores').update({...monthUpdates,month_detail:detail,jinsun,...(attendanceV6Active()?{attendance:nextAttendance}:{}),score,score2}).eq('id',id).eq('period_id',currentPeriodId).select('attendance,attendance_v6_opt_out,score,score2').single());}
   catch(e){error=e;}
   finally{mmSaving=false;}
   if(error){toast('保存失败：'+error.message,true);return}
+  if(savedRow){nextAttendance=Number(savedRow.attendance)||0;d.attendanceOptOut=savedRow.attendance_v6_opt_out===true;score=savedRow.score;score2=savedRow.score2;}
   const monthLabel=document.getElementById('mm-month-label').value||key;
   const oldVal=d[key]||0;
   const oldEntries=(d.month_detail||{})[key]||[];
   const describe=e=>`${e.item}(${e.pts>0?'+':''}${e.pts}) 金损¥${(mmLossCents(e.loss_amount)/100).toFixed(2)}${e.note?'['+e.note+']':''}`;
   const oldDesc=(oldEntries.length?oldEntries.map(describe).join('、'):`${oldVal}分`)+`；当期金损¥${d.jinsun||0}`;
   const newDesc=(detail[key].length?detail[key].map(describe).join('、'):`${val}分`)+`；当期金损¥${jinsun}`;
-  Object.assign(d,monthUpdates);d.month_detail=detail;d.jinsun=jinsun;d.score=score;d.score2=score2;
+  Object.assign(d,monthUpdates);d.month_detail=detail;d.jinsun=jinsun;d.score=score;d.score2=score2;d.attendance=nextAttendance;
+  // The server's existing audit trigger records the attendance change together with this month's edit.
   const outcome=monthAuditOutcome(oldEntries,detail[key],monthUpdates,key,val);
   logAudit(d.name,`${monthLabel}月度${outcome.deleted?' · 删除记录':''}`,oldDesc,outcome.text+'；保存后记录：'+newDesc);
   closeModal('month-modal');
@@ -5494,7 +5499,7 @@ function personalRecordShowEvents(index,kind){
 personalRecordsRender=function(){
  if(!upAdmin())return;
  const target=document.getElementById('record-results');if(!target)return;
- const rows=personalRecordsFiltered(),headers=['考核期间','代号','昵称','岗位','最终分数','迟到次数','早退次数','忘记打卡次数','出勤扣分','旧混合记录待核对'];
+ const rows=personalRecordsFiltered(),headers=['考核期间','代号','昵称','班别','岗位','最终分数','迟到次数','早退次数','忘记打卡次数','出勤扣分','旧混合记录待核对'];
  const kinds={'迟到次数':'late','早退次数':'early','忘记打卡次数':'forgot','出勤扣分':'all','旧混合记录待核对':'legacy'};
  target.innerHTML=`<p class="up-help">鼠标停留在次数或出勤扣分上可查看月份、登记时间与备注；点击数字可展开明细。登记时间为台北时间，属于录入时间；实际发生日期以备注为准。</p><div class="tbl-wrap" style="overflow:auto"><table class="users-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((row,i)=>{
   const data=personalRecordData(row);
@@ -5550,17 +5555,17 @@ personalRecordsLoad=async function(){
   PERSONAL_RECORDS.rows=scores.map(r=>{
    const period=selected.find(p=>Number(p.id)===Number(r.period_id)),keys=period.half==='上半年'?ATTENDANCE_MONTHS.slice(0,6):ATTENDANCE_MONTHS.slice(6),cfg=cfgs.data.find(c=>Number(c.period_id)===Number(r.period_id));
    const hasEntries=keys.some(k=>(r.month_detail?.[k]||[]).length>0);
-   return {staffId:String(r.staff_id),periodId:Number(period.id),period:period.name,half:period.half,year:Number(period.year),code:r.staff?.code||r.staff?.name||String(r.staff_id),nickname:r.staff?.nickname||'',unit:r.period_unit||'',score:cfg&&r.score!=null&&r.score2!=null?upTotals(r,cfg,keys).score2:null,hasEntries,...attendanceSummary(r.month_detail,keys)};
+   return {staffId:String(r.staff_id),periodId:Number(period.id),period:period.name,half:period.half,year:Number(period.year),code:r.staff?.code||r.staff?.name||String(r.staff_id),nickname:r.staff?.nickname||'',unit:r.period_unit||'',shift:r.shift||'未设班别',score:cfg&&r.score!=null&&r.score2!=null?upTotals(r,cfg,keys).score2:null,hasEntries,...attendanceSummary(r.month_detail,keys)};
   }).sort((a,b)=>a.code.localeCompare(b.code,'zh')||a.year-b.year||a.periodId-b.periodId);
   PERSONAL_RECORDS.loaded=true;message.textContent=`已载入 ${PERSONAL_RECORDS.rows.length} 笔半年度资料；查询不会改写原记录。`;personalRecordsRender();
  }catch(e){if(seq===PERSONAL_RECORDS.seq&&upAdmin())message.textContent='载入失败：'+e.message;}
 };
 personalRecordsFiltered=function(){
  const q=(document.getElementById('record-search')?.value||'').trim().toLowerCase();
- return PERSONAL_RECORDS.rows.filter(r=>RECORD_RANGE.selected.has(r.periodId)&&(!q||(r.code+' '+r.nickname).toLowerCase().includes(q)));
+ return PERSONAL_RECORDS.rows.filter(r=>RECORD_RANGE.selected.has(r.periodId)&&(!q||(r.code+' '+r.nickname).toLowerCase().includes(q))&&((document.getElementById('record-shift')?.value||'all')==='all'||r.shift===document.getElementById('record-shift').value));
 };
 const rangeRecordData=personalRecordData;
-personalRecordData=function(r){return rangeRecordData(r);};
+personalRecordData=function(r){const d=rangeRecordData(r);return {'考核期间':d['考核期间'],'代号':d['代号'],'昵称':d['昵称'],'班别':r.shift||'未设班别',...Object.fromEntries(Object.entries(d).filter(([k])=>!['考核期间','代号','昵称'].includes(k)))};};
 const rangeRecordsRender=personalRecordsRender;
 personalRecordsRender=function(){
  rangeRecordsRender();const target=document.getElementById('record-range-summary');if(!target||!upAdmin())return;
@@ -5573,7 +5578,7 @@ personalRecordsRender=function(){
  if(!upAdmin())return;
  const target=document.getElementById('record-results');if(!target)return;
  const summary=document.getElementById('record-range-summary');if(summary){summary.innerHTML='';summary.hidden=true;}
- const rows=personalRecordsFiltered(),headers=['考核期间','代号','昵称','岗位','最终分数','迟到次数','早退次数','忘记打卡次数','出勤扣分','旧混合记录待核对'];
+ const rows=personalRecordsFiltered(),headers=['考核期间','代号','昵称','班别','岗位','最终分数','迟到次数','早退次数','忘记打卡次数','出勤扣分','旧混合记录待核对'];
  const kinds={'迟到次数':'late','早退次数':'early','忘记打卡次数':'forgot','出勤扣分':'all','旧混合记录待核对':'legacy'};
  const groups=new Map();rows.forEach((row,index)=>{const key=row.staffId||row.code;if(!groups.has(key))groups.set(key,[]);groups.get(key).push({row,index});});
  let body='';
@@ -5589,11 +5594,11 @@ personalRecordsRender=function(){
   }
   if(entries.length>1){
    const first=entries[0].row,total=k=>entries.reduce((sum,e)=>sum+(Number(e.row[k])||0),0);
-   body+=`<tr style="background:var(--surface2);font-weight:600"><td>所选期间合计</td><td>${upEsc(first.code)}</td><td>${upEsc(first.nickname)}</td><td>—</td><td>—</td><td>${total('late')}</td><td>${total('early')}</td><td>${total('forgot')}</td><td>${total('points')}</td><td>${total('legacy')}</td></tr>`;
+   body+=`<tr style="background:var(--surface2);font-weight:600"><td>所选期间合计</td><td>${upEsc(first.code)}</td><td>${upEsc(first.nickname)}</td><td>${upEsc([...new Set(entries.map(e=>e.row.shift))].join('／'))}</td><td>—</td><td>—</td><td>${total('late')}</td><td>${total('early')}</td><td>${total('forgot')}</td><td>${total('points')}</td><td>${total('legacy')}</td></tr>`;
   }
  }
- const missing=[...groups.values()].map(entries=>{const ids=new Set(entries.map(e=>e.row.periodId));const n=RECORD_RANGE.selected.size-ids.size;return n>0?`${entries[0].row.code}：${n}期无该学生资料`:'';}).filter(Boolean);
- target.innerHTML=`<p class="up-help">${rows.length}笔记录 · ${groups.size}位学生。点击次数查看明细。${missing.length?' '+upEsc(missing.join('；')):''}</p><div class="tbl-wrap" style="overflow:auto"><table class="users-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body||'<tr><td colspan="10">暂无符合条件的记录</td></tr>'}</tbody></table></div><div id="record-event-details" hidden></div>`;
+ const missing=[...groups.values()].map(entries=>{const ids=new Set(PERSONAL_RECORDS.rows.filter(r=>r.staffId===entries[0].row.staffId&&RECORD_RANGE.selected.has(r.periodId)).map(r=>r.periodId));const n=RECORD_RANGE.selected.size-ids.size;return n>0?`${entries[0].row.code}：${n}期无该学生资料`:'';}).filter(Boolean);
+ target.innerHTML=`<p class="up-help">${rows.length}笔记录 · ${groups.size}位学生。点击次数查看明细。班别按各期登记资料筛选。${missing.length?' '+upEsc(missing.join('；')):''}</p><div class="tbl-wrap" style="overflow:auto"><table class="users-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body||'<tr><td colspan="11">暂无符合条件的记录</td></tr>'}</tbody></table></div><div id="record-event-details" hidden></div>`;
 };
 
 let attendanceProofUploads=0;
@@ -5777,7 +5782,15 @@ upRenderManage=function(...args){
  content.querySelector('.up-menu-grid')?.append(section);return result;
 };
 const cleanPersonOpen=upPersonOpen;
-upPersonOpen=function(...args){const result=cleanPersonOpen.apply(this,args);document.querySelector('#upa-content .grade-screen-navigation')?.remove();cleanTopNavigation('up-person-annual');return result;};
+upPersonOpen=function(...args){const result=cleanPersonOpen.apply(this,args);document.querySelector('#upa-content .grade-screen-navigation')?.remove();cleanTopNavigation('up-person-annual');
+ if(!upAdmin())return result;
+ const search=document.getElementById('record-search');if(!search)return result;
+ const label=document.createElement('label');label.textContent='班别';
+ const pick=document.createElement('select');pick.id='record-shift';pick.setAttribute('aria-label','班别');
+ pick.innerHTML='<option value="all">全部班别</option><option value="早">早班</option><option value="中">中班</option><option value="晚">晚班</option>';
+ pick.onchange=personalRecordsRender;label.append(pick);search.parentElement.before(label);
+ return result;};
+
 
 
 const attendanceColorRender=personalRecordsRender;
@@ -5785,16 +5798,16 @@ personalRecordsRender=function(...args){
  const result=attendanceColorRender.apply(this,args);
  const target=document.getElementById('record-results');if(!target)return result;
  for(const row of target.querySelectorAll('tbody tr')){
-  if(row.cells.length!==10)continue;
-  for(const index of [5,6,7,8,9]){
+  if(row.cells.length!==11)continue;
+  for(const index of [6,7,8,9,10]){
    const cell=row.cells[index],value=Number(cell.textContent.trim());
    if(!Number.isFinite(value))continue;
    const element=cell.querySelector('button')||cell;
    if(value===0){element.style.color='var(--ink3)';continue;}
-   const colors=index===7?['#956000','#fff1cc']:index===9?['#64519d','#eee8fa']:['#b22b27','#fcebea'];
+   const colors=index===8?['#956000','#fff1cc']:index===10?['#64519d','#eee8fa']:['#b22b27','#fcebea'];
    element.style.color=colors[0];element.style.background=colors[1];element.style.fontWeight='700';element.style.borderRadius='4px';
    if(element!==cell)element.style.padding='4px 8px';
-   cell.title=index===8?'已有出勤扣分':index===9?'有旧混合记录待核对':'有出勤事件记录；点击次数查看明细';
+   cell.title=index===9?'已有出勤扣分':index===10?'有旧混合记录待核对':'有出勤事件记录；点击次数查看明细';
   }
  }
  return result;
@@ -5819,25 +5832,25 @@ personalRecordsExport=function(){
  if(!upRequireAdmin())return;
  if(!PERSONAL_RECORDS.loaded){toast('请先载入记录',true);return;}
  const rows=personalRecordsFiltered();if(!rows.length){toast('没有符合条件的记录',true);return;}
- const wb=XLSX.utils.book_new(),by=new Map();
+ const sheets=[],by=new Map();
+ const addSheet=(name,data)=>{if(data.length){const headers=Object.keys(data[0]);sheets.push({name,headers,rows:data.map(r=>headers.map(h=>r[h]??''))});}};
  for(const periodId of [...new Set(rows.map(r=>r.periodId))]){
-  const own=rows.filter(r=>r.periodId===periodId),data=own.map(personalRecordData),sheet=XLSX.utils.json_to_sheet(data);
-  sheet['!cols']=Object.keys(data[0]).map(()=>({wch:20}));
+  const own=rows.filter(r=>r.periodId===periodId),data=own.map(personalRecordData);
   const base=own[0].period.replace(/[\\/?:*\[\]]/g,'_');
   const suffix='_'+periodId,name=base.slice(0,31-suffix.length)+suffix;
-  XLSX.utils.book_append_sheet(wb,sheet,name);
+  addSheet(name,data);
  }
  for(const r of rows){
   const key=r.staffId||r.code;let person=by.get(key);
-  if(!person){person={code:r.code,nickname:r.nickname,late:0,early:0,forgot:0,points:0,legacy:0,ids:new Set()};by.set(key,person);}
-  person.ids.add(r.periodId);for(const k of ['late','early','forgot','points','legacy'])person[k]+=Number(r[k])||0;
+  if(!person){person={staffId:r.staffId,code:r.code,nickname:r.nickname,shifts:new Set(),late:0,early:0,forgot:0,points:0,legacy:0,ids:new Set()};by.set(key,person);}
+  person.ids.add(r.periodId);person.shifts.add(r.shift);for(const k of ['late','early','forgot','points','legacy'])person[k]+=Number(r[k])||0;
  }
  if([...by.values()].some(p=>p.ids.size>1)){
-  const data=[...by.values()].map(p=>({'代号':p.code,'昵称':p.nickname,'已有资料期间数':p.ids.size,'所选期间无该学生资料数':RECORD_RANGE.selected.size-p.ids.size,'迟到次数':p.late,'早退次数':p.early,'忘记打卡次数':p.forgot,'出勤扣分':p.points,'旧混合记录待核对':p.legacy}));
-  const sheet=XLSX.utils.json_to_sheet(data);sheet['!cols']=Object.keys(data[0]).map(()=>({wch:22}));XLSX.utils.book_append_sheet(wb,sheet,'所选期间合计');
+  const data=[...by.values()].map(p=>({'代号':p.code,'昵称':p.nickname,'班别':[...p.shifts].join('／'),'筛选后期间数':p.ids.size,'所选期间无该学生资料数':RECORD_RANGE.selected.size-new Set(PERSONAL_RECORDS.rows.filter(r=>r.staffId===p.staffId&&RECORD_RANGE.selected.has(r.periodId)).map(r=>r.periodId)).size,'迟到次数':p.late,'早退次数':p.early,'忘记打卡次数':p.forgot,'出勤扣分':p.points,'旧混合记录待核对':p.legacy}));
+  addSheet('所选期间合计',data);
  }
  const start=document.getElementById('record-year').value,end=document.getElementById('record-end-year')?.value||start;
- XLSX.writeFile(wb,`${start===end?start:start+'-'+end}_个人出勤记录.xlsx`);
+ assessmentDownload(assessmentWorkbook(sheets),`${start===end?start:start+'-'+end}_个人出勤记录.xlsx`);
 };
 const reviewedManageRender=upRenderManage;
 upRenderManage=function(...args){
@@ -5914,6 +5927,11 @@ function readableAuditRow(row){
  // Server-trigger logs use structured month_detail; detect removals from both snapshots.
  try{
   const before=JSON.parse(row.old_val),after=JSON.parse(row.new_val);
+  if(/月度考核/.test(result.field_name||'')&&Object.prototype.hasOwnProperty.call(after,'attendance_v6_opt_out')&&Object.prototype.hasOwnProperty.call(before,'attendance_v6_opt_out')&&before.attendance_v6_opt_out!==after.attendance_v6_opt_out){
+   result.field_name+=' · 出勤奖励手动调整';
+  }else if(/月度考核/.test(result.field_name||'')&&Object.prototype.hasOwnProperty.call(after,'attendance')&&Object.prototype.hasOwnProperty.call(before,'attendance')&&before.attendance!==after.attendance){
+   result.field_name+=before.month_detail&&after.month_detail?' · 出勤奖励自动调整':' · 出勤奖励调整';
+  }
   if(before.month_detail&&after.month_detail){
    const removed=[];
    for(const key of ATTENDANCE_MONTHS)for(const entry of monthRemovedEntries(before.month_detail[key],after.month_detail[key]))removed.push(`${ATTENDANCE_MONTHS.indexOf(key)+1}月：${entry.item}（原${Number(entry.pts)||0}分）`);
@@ -5926,7 +5944,7 @@ const deletionAuditSearch=auditSearchRows;
 auditSearchRows=function(){return deletionAuditSearch().map(readableAuditRow);};
 
 </script>
-<style>body{padding-bottom:48px}#site-version-footer{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#f6f5f0;border-top:1px solid #ddd;padding:10px 16px;text-align:center;font:12px system-ui,sans-serif;color:#555;line-height:1.5}</style><footer id="site-version-footer" aria-label="网站版本">网站版本 <strong>v20261227-V5</strong> · 更新日期：2026-12-27</footer>
+<style>body{padding-bottom:48px}#site-version-footer{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#f6f5f0;border-top:1px solid #ddd;padding:10px 16px;text-align:center;font:12px system-ui,sans-serif;color:#555;line-height:1.5}</style><footer id="site-version-footer" aria-label="网站版本">网站版本 <strong>v20261230-V6.4</strong> · 更新日期：2026-12-30</footer>
 <style>.monthly-wide{width:min(1050px,94vw)!important;max-width:1050px!important}.monthly-person{padding:14px;border:1px solid var(--border);border-radius:6px;margin-bottom:12px;background:var(--surface)}.monthly-person-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:9px}.monthly-person-head span,.monthly-person small{color:var(--ink3);font-size:12px}.monthly-person-head strong{font-size:22px;color:var(--amber)}.monthly-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}.monthly-stats div{background:var(--surface2);padding:8px;border-radius:4px;display:flex;flex-direction:column;gap:4px}.monthly-stats b{font-size:16px}.monthly-comment{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}.monthly-person summary{cursor:pointer;color:var(--blue);font-size:12px}.monthly-option{display:block;padding:8px 0;font-size:13px}.monthly-option input{width:auto!important}</style>
 <div class="modal-bg" id="monthly-full-modal"><div class="modal monthly-wide"><div class="modal-head"><h3>完整资料检视</h3><button onclick="closeModal('monthly-full-modal')">×</button></div><div class="modal-body"><p id="monthly-full-count" style="color:var(--ink3);margin-bottom:10px"></p><div id="monthly-full-list"></div></div><div class="modal-foot"><button class="btn-cancel" onclick="closeModal('monthly-full-modal')">关闭</button></div></div></div>
 <div class="modal-bg" id="monthly-export-modal"><div class="modal"><div class="modal-head"><h3>导出月度考核 Excel</h3><button onclick="closeModal('monthly-export-modal')">×</button></div><div class="modal-body"><p id="monthly-export-period" style="margin-bottom:12px"></p><label class="monthly-option"><input type="radio" name="monthly-scope" value="filtered" checked> <span id="monthly-export-filtered"></span></label><label class="monthly-option"><input type="radio" name="monthly-scope" value="all"> <span id="monthly-export-all"></span></label><hr style="border:0;border-top:1px solid var(--border);margin:12px 0"><b>包含资料</b><label class="monthly-option"><input class="monthly-sheet" type="checkbox" value="0" checked> 考核总览</label><label class="monthly-option"><input class="monthly-sheet" type="checkbox" value="1" checked> 月度加扣分明细</label><label class="monthly-option"><input class="monthly-sheet" type="checkbox" value="2" checked> 综合评语汇总</label><p style="font-size:12px;color:var(--ink3)">仅汇出最终 AI 分数，不包含作品明细、作品连结或登入资料。</p></div><div class="modal-foot"><button class="btn-cancel" onclick="closeModal('monthly-export-modal')">取消</button><button class="btn-modal-save" onclick="monthlyExport()">确认导出</button></div></div></div>
@@ -5957,5 +5975,131 @@ function monthlyOpenFull(){if(!upRequireAdmin())return;const {list,mc,ranks}=mon
 function monthlyOpenExport(){if(!upRequireAdmin())return;document.getElementById('monthly-export-period').textContent=periods.find(p=>p.id===currentPeriodId)?.name||'';document.getElementById('monthly-export-filtered').textContent='当前筛选人员（'+monthlyRows().length+' 人）';document.getElementById('monthly-export-all').textContent='全部有权限人员（'+monthlyRows(true).length+' 人）';document.getElementById('monthly-export-modal').classList.add('open')}
 function monthlyExport(){if(!upRequireAdmin())return;const all=document.querySelector('input[name="monthly-scope"]:checked')?.value==='all',data=monthlyData(all);if(!data.list.length){toast('没有可导出的人员',true);return}const checked=[...document.querySelectorAll('.monthly-sheet:checked')].map(x=>Number(x.value));if(!checked.length){toast('至少选择一个分頁',true);return}const sheets=data.sheets.filter((s,i)=>checked.includes(i));assessmentDownload(assessmentWorkbook(sheets),(periods.find(p=>p.id===currentPeriodId)?.name||'考核')+'_月度考核_'+(all?'全部':'筛选')+'.xlsx');closeModal('monthly-export-modal');toast('Excel 已导出')}
 
-</script></body>
+</script><script>
+function attendanceV6Active(){return periods.some(p=>String(p.id)===String(currentPeriodId)&&p.status==='active'&&p.attendance_v6_enabled===true&&(Number(p.year)>2026||(Number(p.year)===2026&&p.half==='下半年')));}
+function attendanceV6LateCount(detail,keys=getMonthConfig().keys){return keys.reduce((n,k)=>n+(Array.isArray(detail?.[k])?detail[k].filter(e=>attendanceKind(e)==='late').length:0),0);}
+function attendanceV6Target(row,detail=row.month_detail,keys=getMonthConfig().keys,bonus=baseConfig.attend_bonus){return attendanceV6LateCount(detail,keys)>0||row.attendanceOptOut?0:Math.max(0,Number(bonus)||0);}
+function attendanceV6CellTitle(row){
+ if(!attendanceV6Active())return '历史期间 · 原有出勤奖励';
+ const n=attendanceV6LateCount(row.month_detail);
+ if(n)return '本期有 '+n+' 次迟到记录，不能勾选出勤奖励';
+ return row.attendanceOptOut?'手动取消出勤奖励，点击恢复':'本期没有迟到，默认出勤奖励；点击可手动取消';
+}
+// Automatic attendance is now enforced by the server, including existing/new rows.
+const attendanceV6OriginalToggle=toggleAttend;
+let attendanceV6Busy=false;
+toggleAttend=async function(id,current){
+ if(!upRequireAdmin()||attendanceV6Busy)return;
+ const d=staffScores.find(x=>String(x.id)===String(id));if(!d)return;
+ if(!attendanceV6Active()){await attendanceV6OriginalToggle(id,current);renderEditPage();return;}
+ const late=attendanceV6LateCount(d.month_detail);
+ if(late){toast('本期已有 '+late+' 次迟到记录，无法勾选出勤奖励',true);return;}
+ const amount=Math.max(0,Number(baseConfig.attend_bonus)||0);
+ if(!amount){toast('本期出勤奖励设定为 0 分',true);return;}
+ const pid=currentPeriodId,optOut=!d.attendanceOptOut&&Number(d.attendance)>0;
+ attendanceV6Busy=true;
+ try{
+   const {error}=await sb.rpc('assessment_attendance_set_v6',{p_staff_score_id:id,p_opt_out:optOut});
+   if(error){toast('保存失败：'+error.message,true);return;}
+   if(String(pid)!==String(currentPeriodId)||!upAdmin())return;
+   await loadStaffScores();renderQuery();renderEditPage();
+   toast(optOut?'已手动取消出勤奖励':'已恢复出勤奖励');
+ }catch(e){toast('出勤奖励保存失败：'+e.message,true);}
+ finally{attendanceV6Busy=false;}
+};
+const attendanceV6EditRender=renderEditPage;
+renderEditPage=function(...args){
+ const result=attendanceV6EditRender.apply(this,args);
+ if(!upAdmin())return result;
+ let hint=document.getElementById('attendance-v6-hint');
+ if(!hint){hint=document.createElement('p');hint.id='attendance-v6-hint';hint.style.cssText='font-size:12px;color:var(--ink3);margin:8px 0';document.getElementById('edit-thead')?.closest('table')?.parentElement?.before(hint);}
+ if(hint)hint.textContent=attendanceV6Active()?'出勤奖励：本期无迟到默认 +'+(Number(baseConfig.attend_bonus)||0)+' 分，可手动取消；有迟到不可勾选，新增迟到自动取消。早退及忘记打卡仍按原规则扣分。':'历史期间：保留原出勤奖励记录，不自动重算。';
+ return result;
+};
+</script>
+<style>
+#page-edit .att-period-total-col{min-width:122px;width:122px;white-space:nowrap}
+#page-edit thead th.att-period-total-col{text-align:center}
+#page-edit .att-period-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px;text-align:left;margin:1px auto;max-width:132px}
+#page-edit .att-period-item{display:flex;justify-content:space-between;align-items:center;gap:3px;padding:1px 4px;border-radius:3px;font-size:11px;line-height:1.5;color:var(--ink3);white-space:nowrap}
+#page-edit .att-period-item b{font-weight:600;font-variant-numeric:tabular-nums}
+#page-edit .att-period-item.has-count.fault,#page-edit .att-period-item.has-count.late,#page-edit .att-period-item.has-count.early{color:#b22b27;background:#fcebea}
+#page-edit .att-period-item.has-count.analysis{color:var(--green);background:var(--green-bg)}
+#page-edit .att-period-item.has-count.forgot{color:#956000;background:#fff1cc}
+#page-edit .att-period-item.has-count.legacy{color:#64519d;background:#eee8fa}
+#page-edit .att-event-mark{display:block;width:max-content;margin:3px auto 0;padding:1px 4px;border-radius:3px;font-size:10px;line-height:1.5;white-space:nowrap}
+.att-event-mark.late,.att-event-mark.early{background:#fcebea;color:#b22b27;font-weight:600}
+.att-event-mark.forgot{background:#fff1cc;color:#956000}
+.att-event-mark.legacy{background:#eee8fa;color:#64519d}
+#attendance-hover-pop{position:fixed;z-index:165;max-width:min(380px,calc(100vw - 20px));min-width:225px;max-height:calc(100vh - 20px);overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(20,20,40,.18);padding:12px;color:var(--ink);font:12px/1.55 system-ui,sans-serif;pointer-events:none;white-space:normal}
+#attendance-hover-pop[hidden]{display:none}
+.att-hover-head{display:flex;justify-content:space-between;gap:12px;font-weight:650;margin-bottom:6px}
+.att-hover-row{padding:6px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.att-hover-note{white-space:pre-wrap;color:var(--ink2)}
+.att-hover-time{font-size:11px;color:var(--ink3)}
+.att-hover-total{font-weight:bold;white-space:nowrap}
+</style>
+<div id="attendance-hover-pop" role="tooltip" hidden></div>
+<script>
+const ATT_HOVER_LABELS={late:'迟到',early:'早退',forgot:'忘卡',legacy:'待核'};
+function attendanceEventKind(e){
+ if(!e)return null;const kind=attendanceKind(e);
+ return kind||(/出勤异常|出勤異常|迟到|遲到|早退|未打卡|忘[记記]打卡/.test(String(e.item||''))?'legacy':null);
+}
+function attendanceMarkCounts(entries){
+ const counts={late:0,early:0,forgot:0,legacy:0};
+ for(const e of entries||[]){const k=attendanceEventKind(e);if(k)counts[k]++;}
+ return counts;
+}
+function attendanceMarksFromEntries(entries,period=false){
+ // Keep original 0-point annotations (excluding the former zero-only forgotten-card mark, now all occurrences).
+ const zero=zeroMarkCounts(entries),counts=attendanceMarkCounts(entries);
+ // A legacy attendance event with zero points is already represented as "待核", not a duplicate "记录".
+ const legacyZero=(entries||[]).filter(e=>e&&Number(e.pts)===0&&['late','early','legacy'].includes(attendanceEventKind(e))&&!/失误|失誤|分析/.test(String(e.item||''))).length;
+ zero.o=Math.max(0,zero.o-legacyZero);
+ let marks=MONTH_MARK_LABELS.filter(([k])=>k!=='w'&&zero[k]).map(([k,label,help,bg,color])=>`<span style="display:block;width:max-content;margin:3px auto 0;padding:1px 4px;border-radius:3px;background:${bg};color:${color};font-size:10px;line-height:1.5">${label}${zero[k]}</span>`);
+ marks=[...Object.entries(counts).filter(([,n])=>n>0).map(([k,n])=>`<span class="att-event-mark ${k}">${ATT_HOVER_LABELS[k]}${n}</span>`),...marks];
+ return marks.length?marks.join(''):period?'<span style="color:var(--ink3)">失误0</span><br><span style="color:var(--ink3)">分析0</span>':'';
+}
+function attendanceMonthMarks(d,key){return attendanceMarksFromEntries(d.month_detail?.[key]||[]);}
+function attendancePeriodMarks(d){
+ const entries=getMonthConfig().keys.flatMap(k=>d.month_detail?.[k]||[]);
+ const zero=zeroMarkCounts(entries),counts=attendanceMarkCounts(entries);
+ const otherAttendanceZero=entries.filter(e=>e&&Number(e.pts)===0&&['late','early','legacy'].includes(attendanceEventKind(e))&&!/失误|失誤|分析/.test(String(e.item||''))).length;
+ const rows=[['失误',zero.f,'fault'],['分析',zero.a,'analysis'],['迟到',counts.late,'late']];
+ // Only display additional categories when present, so quiet rows remain compact.
+ if(counts.early)rows.push(['早退',counts.early,'early']);
+ if(counts.forgot)rows.push(['忘卡',counts.forgot,'forgot']);
+ if(counts.legacy)rows.push(['待核',counts.legacy,'legacy']);
+ if(zero.o-otherAttendanceZero>0)rows.push(['记录',zero.o-otherAttendanceZero,'other']);
+ return `<div class="att-period-grid">${rows.map(([label,n,kind])=>`<span class="att-period-item ${kind} ${n?'has-count':'no-count'}"><span>${label}</span><b>${n}</b></span>`).join('')}</div>`;
+}
+function attendanceHoverData(row,key,keys=getMonthConfig().keys){
+ const selected=key==='all'?keys:[key];
+ const entries=selected.flatMap(k=>(row.month_detail?.[k]||[]).map(e=>({month:ATTENDANCE_MONTHS.indexOf(k)+1,kind:attendanceEventKind(e),item:String(e.item||'未命名项目'),pts:Number(e.pts)||0,note:String(e.note||''),registered_at:e.registered_at||null,loss:Number(e.loss_amount)||0}))).filter(e=>key!=='all'||e.kind||e.pts===0);
+ return {entries,counts:attendanceMarkCounts(selected.flatMap(k=>row.month_detail?.[k]||[])),net:selected.reduce((n,k)=>n+(Number(row[k])||0),0)};
+}
+function attendanceHoverShow(anchor,id,key){
+ if(!upAdmin())return;
+ const row=staffScores.find(r=>String(r.id)===String(id)),pop=document.getElementById('attendance-hover-pop');if(!row||!pop)return;
+ const data=attendanceHoverData(row,key),month=ATTENDANCE_MONTHS.indexOf(key)+1;
+ if(!data.entries.length){attendanceHoverHide();return;}
+ const summary=Object.entries(data.counts).filter(([,n])=>n).map(([k,n])=>ATT_HOVER_LABELS[k]+' '+n+' 次').join(' · ');
+ const amount=v=>v>0?'+'+v:String(v);
+ const heading=key==='all'?'本期累计纪录':month+'月记录';
+ const first=data.entries.slice(0,8);
+ pop.innerHTML=`<div class="att-hover-head"><span>${upEsc(personCode(row))} · ${upEsc(heading)}</span>${key==='all'?'':`<span class="att-hover-total" style="color:${data.net<0?'var(--red)':data.net>0?'var(--green)':'var(--ink3)'}">${amount(data.net)} 分</span>`}</div>${summary?`<div style="color:var(--ink2);margin-bottom:5px">${upEsc(summary)}</div>`:''}${first.map(e=>`<div class="att-hover-row"><div style="display:flex;justify-content:space-between;gap:12px"><strong>${key==='all'?e.month+'月 · ':''}${upEsc(e.item)}</strong><span style="color:${e.pts<0?'var(--red)':e.pts>0?'var(--green)':'var(--ink3)'};white-space:nowrap">${amount(e.pts)} 分</span></div>${e.note?`<div class="att-hover-note">备注：${upEsc(e.note.slice(0,240))}${e.note.length>240?'…':''}</div>`:''}<div class="att-hover-time">登记时间：${upEsc(monthEntryTimeLabel(e.registered_at))}</div>${e.loss?`<div>金损 ¥${e.loss.toFixed(2)}</div>`:''}</div>`).join('')}${data.entries.length>first.length?`<div class="att-hover-time">另有 ${data.entries.length-first.length} 笔；点击月份查看完整记录。</div>`:''}`;
+ pop.hidden=false;pop.style.left='0px';pop.style.top='0px';
+ const r=anchor.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+ let x=Math.min(window.innerWidth-w-10,Math.max(10,r.left+(r.width-w)/2)),y=r.bottom+7;
+ if(y+h>window.innerHeight-10)y=r.top-h-7;
+ pop.style.left=Math.max(10,x)+'px';pop.style.top=Math.max(10,y)+'px';
+}
+function attendanceHoverHide(){const pop=document.getElementById('attendance-hover-pop');if(pop)pop.hidden=true;}
+const attV61Render=renderEditPage;renderEditPage=function(...args){attendanceHoverHide();return attV61Render.apply(this,args);};
+window.addEventListener('scroll',attendanceHoverHide,true);window.addEventListener('resize',attendanceHoverHide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')attendanceHoverHide()});
+</script>
+
+</body>
 </html>
